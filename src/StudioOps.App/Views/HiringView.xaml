@@ -1,0 +1,162 @@
+<UserControl x:Class="StudioOps.App.Views.HiringView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:StudioOps.ViewModels;assembly=StudioOps.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:HiringViewModel}"
+             d:DesignWidth="1150" d:DesignHeight="800">
+    <Grid Margin="28,24,28,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,18">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Text.PageTitle}"/>
+            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.Subtitle}"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="380"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 입력 -->
+            <Border Style="{StaticResource Card}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="채용하려는 자리" Style="{StaticResource Text.Section}"/>
+                        <StackPanel Style="{StaticResource Field}">
+                            <TextBlock Text="직무" Style="{StaticResource Text.Label}"/>
+                            <TextBox Text="{Binding Role, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Field}">
+                            <TextBlock Text="월 급여 (세전)" Style="{StaticResource Text.Label}"/>
+                            <TextBox Text="{Binding SalaryText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Field}">
+                            <TextBlock Text="지금 이 일을 맡기는 외주 분야" Style="{StaticResource Text.Label}"/>
+                            <ComboBox ItemsSource="{Binding CategoryOptions}" DisplayMemberPath="Label"
+                                      SelectedItem="{Binding SelectedCategory, Mode=TwoWay}"/>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource Field}">
+                            <TextBlock Text="같은 병목이 이어진 개월 수" Style="{StaticResource Text.Label}"/>
+                            <TextBox Text="{Binding BottleneckMonthsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="100"
+                                     HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <CheckBox IsChecked="{Binding CannotSolve, Mode=TwoWay}" Margin="0,0,0,16">
+                            <TextBlock Text="외주를 늘리거나 툴(자동화·LLM)로 바꿔 봐도 풀리지 않았다" TextWrapping="Wrap"/>
+                        </CheckBox>
+                        <Button Content="점검하기" Style="{StaticResource Button.Primary}" Command="{Binding EvaluateCommand}"
+                                HorizontalAlignment="Left" IsDefault="True"/>
+                        <TextBlock Text="{Binding InputError}" Style="{StaticResource Text.Error}"
+                                   Visibility="{Binding InputError, Converter={StaticResource TextToVisibility}}"/>
+
+                        <Border Style="{StaticResource Callout}" Margin="0,20,0,0">
+                            <StackPanel>
+                                <TextBlock Text="판단 기준" Style="{StaticResource Text.Strong}" Margin="0,0,0,6"/>
+                                <TextBlock Text="{Binding Criteria}" Style="{StaticResource Text.Caption}"/>
+                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,8,0,0"
+                                           Text="게임 매출은 히트 직후가 정점이라, 매출이 늘었다는 이유만으로 정규직(고정비)을 늘리지 않는 것이 원칙입니다. 런웨이는 현재 현금과 월 소진액(인건비·고정비·최근 외주 평균)으로 계산합니다."/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- 결과 -->
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Padding="16,12" CornerRadius="8" Margin="0,0,0,8">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource Brush.SurfaceAlt}"/>
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding HasResult}" Value="True"/>
+                                                <Condition Binding="{Binding AllPassed}" Value="True"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Background" Value="{StaticResource Brush.GoodSoft}"/>
+                                        </MultiDataTrigger>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding HasResult}" Value="True"/>
+                                                <Condition Binding="{Binding AllPassed}" Value="False"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Background" Value="{StaticResource Brush.WarnSoft}"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <TextBlock Text="{Binding VerdictText}" FontSize="16" FontWeight="SemiBold"
+                                           Foreground="{StaticResource Brush.Text}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding CostSummary}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0"
+                                           Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding Gates}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:GateRow}">
+                                    <Border BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,12">
+                                        <DockPanel>
+                                            <Border x:Name="Num" DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="15" Margin="0,0,14,0"
+                                                    VerticalAlignment="Top" Background="{StaticResource Brush.BadSoft}">
+                                                <TextBlock x:Name="NumText" Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           FontWeight="Bold" Foreground="{StaticResource Brush.Bad}"/>
+                                            </Border>
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Strong}" FontSize="14"/>
+                                                    <TextBlock x:Name="Status" Text="{Binding StatusText}" FontWeight="SemiBold" Margin="10,0,0,0"
+                                                               VerticalAlignment="Center" Foreground="{StaticResource Brush.Bad}"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Body}" Margin="0,4,0,0"
+                                                           Foreground="{StaticResource Brush.TextMuted}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Passed}" Value="True">
+                                            <Setter TargetName="Num" Property="Background" Value="{StaticResource Brush.GoodSoft}"/>
+                                            <Setter TargetName="NumText" Property="Foreground" Value="{StaticResource Brush.Good}"/>
+                                            <Setter TargetName="Status" Property="Foreground" Value="{StaticResource Brush.Good}"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Margin="0,16,0,0" Visibility="{Binding HasResult, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{Binding OutsourcingCaption}" Style="{StaticResource Text.Label}" Margin="0,0,0,8"/>
+                            <ItemsControl ItemsSource="{Binding OutsourcingBars}" ItemTemplate="{StaticResource Template.Bar}" Height="170" HorizontalAlignment="Left" Width="460">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <ItemsControl ItemsSource="{Binding Notes}" Margin="0,16,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Callout}" Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding}" Style="{StaticResource Text.Body}"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

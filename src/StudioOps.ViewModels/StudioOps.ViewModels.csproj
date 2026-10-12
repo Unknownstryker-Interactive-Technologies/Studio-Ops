@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 화면 상태와 명령(MVVM). WPF 타입을 쓰지 않아 Linux에서도 테스트할 수 있습니다. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>StudioOps.ViewModels</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StudioOps.Core\StudioOps.Core.csproj" />
+  </ItemGroup>
+
+</Project>

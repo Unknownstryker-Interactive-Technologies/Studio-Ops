@@ -1,0 +1,215 @@
+<UserControl x:Class="StudioOps.App.Views.FileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:StudioOps.ViewModels;assembly=StudioOps.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:FileViewModel}"
+             d:DesignWidth="1150" d:DesignHeight="850">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="28,24,28,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="380"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,18">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource Text.PageTitle}"/>
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.Subtitle}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1">
+                <!-- 지금 열린 파일 -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="지금 열린 파일" Style="{StaticResource Text.Label}"/>
+                        <DockPanel Margin="0,4,0,0">
+                            <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="10" Margin="0,0,14,0" VerticalAlignment="Top"
+                                    Background="{StaticResource Brush.AccentSoft}">
+                                <TextBlock Text="&#xE8A5;" FontFamily="{StaticResource Font.Icon}" FontSize="20"
+                                           Foreground="{StaticResource Brush.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel>
+                                <TextBlock Text="{Binding FileName}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text}"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding FolderPath}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding SavedText}" Margin="0,6,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Good}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SaveFailed}" Value="True">
+                                                    <Setter Property="Foreground" Value="{StaticResource Brush.Bad}"/>
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Style="{StaticResource Callout}" Margin="0,14,0,0">
+                            <TextBlock Text="{Binding ContentSummary}" Style="{StaticResource Text.Caption}"/>
+                        </Border>
+                        <Border Background="{StaticResource Brush.WarnSoft}" CornerRadius="8" Padding="12,10" Margin="0,10,0,0"
+                                Visibility="{Binding IsExample, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Style="{StaticResource Text.Caption}" Foreground="{StaticResource Brush.Warn}"
+                                       Text="예시 파일입니다. 예시를 바탕으로 쓰고 싶다면 [다른 이름으로 저장]으로 내 파일을 따로 만드세요."/>
+                        </Border>
+                        <WrapPanel Margin="0,14,0,0">
+                            <Button Content="다른 이름으로 저장" Command="{Binding SaveAsCommand}" Margin="0,0,8,6"
+                                    ToolTip="지금 내용을 새 위치에 저장하고, 앞으로는 그 파일에 저장합니다 (Ctrl+Shift+S)"/>
+                            <Button Content="사본 저장 (공유용)" Command="{Binding SaveCopyCommand}" Margin="0,0,8,6"
+                                    ToolTip="지금 내용을 한 부 더 저장합니다. 지금 파일은 그대로 계속 씁니다."/>
+                            <Button Content="폴더 열기" Command="{Binding OpenFolderCommand}" Margin="0,0,8,6"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 열기·새 파일 -->
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Style="{StaticResource Button.Tile}" Command="{Binding OpenFileCommand}">
+                        <StackPanel>
+                            <TextBlock Text="파일 열기  (Ctrl+O)" Style="{StaticResource Text.Strong}" FontSize="15"/>
+                            <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0"
+                                       Text="받은 파일이나 다른 PC에서 가져온 .studioops 파일을 엽니다. 이전 버전의 studio.json도 열 수 있습니다. 파일을 창에 끌어다 놓아도 됩니다."/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Style="{StaticResource Button.Tile}" Command="{Binding NewFileCommand}">
+                        <StackPanel>
+                            <TextBlock Text="새 파일  (Ctrl+N)" Style="{StaticResource Text.Strong}" FontSize="15"/>
+                            <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0"
+                                       Text="빈 파일을 새로 만들어 엽니다. 회사가 둘이거나, 연습용 파일이 따로 필요할 때 씁니다. 지금 파일은 그대로 남습니다."/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- 최근 파일 -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="최근 파일" Style="{StaticResource Text.Section}"/>
+                        <TextBlock Text="아직 최근 파일이 없습니다." Style="{StaticResource Text.Caption}"
+                                   Visibility="{Binding HasRecentFiles, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
+                        <ItemsControl ItemsSource="{Binding RecentFiles}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:RecentFileRow}">
+                                    <Border BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,9">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="열기" Style="{StaticResource Button.Small}" Margin="8,0,0,0"
+                                                        Command="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Content="목록에서 빼기" Style="{StaticResource Button.Small}" Margin="6,0,0,0"
+                                                        Command="{Binding DataContext.ForgetRecentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <Border x:Name="State" DockPanel.Dock="Left" Style="{StaticResource Badge}" Margin="0,0,8,0"
+                                                            Background="{StaticResource Brush.GoodSoft}">
+                                                        <TextBlock x:Name="StateText" Text="{Binding StateText}" FontSize="11"
+                                                                   Foreground="{StaticResource Brush.Good}"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Strong}" TextWrapping="NoWrap"
+                                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Folder}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"
+                                                           TextWrapping="NoWrap" ToolTip="{Binding Path}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding StateText}" Value="">
+                                            <Setter TargetName="State" Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Exists}" Value="False">
+                                            <Setter TargetName="State" Property="Background" Value="{StaticResource Brush.BadSoft}"/>
+                                            <Setter TargetName="StateText" Property="Foreground" Value="{StaticResource Brush.Bad}"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- 오른쪽: 공유·백업·예시 -->
+            <StackPanel Grid.Row="1" Grid.Column="2">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="다른 사람과 나누기" Style="{StaticResource Text.Section}"/>
+                        <DockPanel Margin="0,0,0,8">
+                            <Border DockPanel.Dock="Left" Width="22" Height="22" CornerRadius="11" Margin="0,0,10,0" VerticalAlignment="Top"
+                                    Background="{StaticResource Brush.AccentSoft}">
+                                <TextBlock Text="1" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Accent}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Style="{StaticResource Text.Body}" VerticalAlignment="Center" Text="[사본 저장 (공유용)]으로 파일을 하나 만듭니다."/>
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <Border DockPanel.Dock="Left" Width="22" Height="22" CornerRadius="11" Margin="0,0,10,0" VerticalAlignment="Top"
+                                    Background="{StaticResource Brush.AccentSoft}">
+                                <TextBlock Text="2" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Accent}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Style="{StaticResource Text.Body}" VerticalAlignment="Center" Text="메일·메신저·USB로 보냅니다."/>
+                        </DockPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <Border DockPanel.Dock="Left" Width="22" Height="22" CornerRadius="11" Margin="0,0,10,0" VerticalAlignment="Top"
+                                    Background="{StaticResource Brush.AccentSoft}">
+                                <TextBlock Text="3" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Brush.Accent}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Style="{StaticResource Text.Body}" VerticalAlignment="Center" Text="받는 사람은 StudioOps에서 [파일 열기]로 엽니다."/>
+                        </DockPanel>
+                        <Border Style="{StaticResource Callout}">
+                            <TextBlock Style="{StaticResource Text.Caption}"
+                                       Text="OneDrive·Google Drive 같은 공유 폴더에 두고 함께 써도 됩니다. 다만 두 사람이 동시에 고치지는 마세요. 다른 곳에서 파일이 바뀌면 알려 드리고 어느 쪽을 남길지 묻습니다."/>
+                        </Border>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,10,0,0"
+                                   Text="급여·외주 금액·연락처가 들어 있으니 필요한 사람에게만 보내세요. 주민등록번호는 저장하지 않습니다."/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="백업" Style="{StaticResource Text.Section}"/>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,8"
+                                   Text="파일을 연 뒤 처음 저장할 때 이전 내용을 이 PC의 백업 폴더에 남깁니다(파일마다 최근 20개). 실수로 지웠다면 백업에서 되살리세요."/>
+                        <TextBlock Text="{Binding BackupFolder}" Style="{StaticResource Text.Caption}" Margin="0,0,0,10"
+                                   Foreground="{StaticResource Brush.Text}"/>
+                        <WrapPanel>
+                            <Button Content="백업에서 되살리기" Command="{Binding RestoreBackupCommand}" Margin="0,0,8,6"/>
+                            <Button Content="백업 폴더 열기" Command="{Binding OpenBackupFolderCommand}" Margin="0,0,8,6"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="예시 파일" Style="{StaticResource Text.Section}"/>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,10"
+                                   Text="예시 데이터가 채워진 파일을 따로 열어 화면이 어떻게 쓰이는지 볼 수 있습니다. 내 파일과는 별개이고, 열 때마다 새로 만들어집니다."/>
+                        <Button Content="예시 파일 열어 보기" Command="{Binding OpenExampleCommand}" HorizontalAlignment="Left"
+                                Visibility="{Binding IsExample, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
+                        <Button Content="내 파일로 돌아가기" Style="{StaticResource Button.Primary}" Command="{Binding OpenMyFileCommand}"
+                                HorizontalAlignment="Left"
+                                Visibility="{Binding IsExample, Converter={StaticResource BoolToVisibility}}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

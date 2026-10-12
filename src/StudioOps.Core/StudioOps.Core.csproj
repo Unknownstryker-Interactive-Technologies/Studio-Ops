@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 계산·저장 로직. UI 의존성이 없어 어느 OS에서나 빌드·테스트할 수 있습니다. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>StudioOps.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 사용법 화면의 '예시 파일 열어 보기'용. 앱 데이터에는 섞이지 않고 별도 파일로만 열립니다. -->
+    <EmbeddedResource Include="..\..\samples\example-studio.studioops" LogicalName="StudioOps.Core.Example.studioops" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,211 @@
+<UserControl x:Class="StudioOps.App.Views.FinanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:StudioOps.ViewModels;assembly=StudioOps.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:FinanceViewModel}"
+             d:DesignWidth="1150" d:DesignHeight="900">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,28,24">
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource Text.PageTitle}"/>
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.Subtitle}"/>
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding Tiles}" ItemTemplate="{StaticResource Template.KpiTile}" Margin="-6,0,-6,4">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="4"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <TextBlock Text="{Binding RunwayNote}" Style="{StaticResource Text.Caption}" Margin="0,0,0,14"/>
+
+            <!-- 매출 그래프 -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding RevenueChartCaption}" Style="{StaticResource Text.Label}" Margin="0,0,0,10"/>
+                    <Grid>
+                        <ItemsControl ItemsSource="{Binding RevenueBars}" ItemTemplate="{StaticResource Template.Bar}" Height="160">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <TextBlock Text="아래 '월 매출 기록'에 입금액을 넣으면 달마다 막대로 보입니다." Style="{StaticResource Text.EmptyHint}"
+                                   Margin="16,56,16,0"
+                                   Visibility="{Binding HasRevenueInChart, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="1.15*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 현금 -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="현금 잔고 기록" Style="{StaticResource Text.Section}"/>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="날짜" Style="{StaticResource Text.Label}"/>
+                                <DatePicker SelectedDate="{Binding NewCashDate, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="잔고 (원)" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding NewCashAmountText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="메모" Style="{StaticResource Text.Label}"/>
+                        <DockPanel Margin="0,0,0,4">
+                            <Button DockPanel.Dock="Right" Content="기록" Style="{StaticResource Button.Primary}"
+                                    Command="{Binding AddCashCommand}" Margin="8,0,0,0"/>
+                            <TextBox Text="{Binding NewCashNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </DockPanel>
+                        <TextBlock Text="{Binding CashError}" Style="{StaticResource Text.Error}"
+                                   Visibility="{Binding CashError, Converter={StaticResource TextToVisibility}}"/>
+                        <Grid Margin="0,12,0,8">
+                            <DataGrid x:Name="CashGrid" ItemsSource="{Binding CashRows}" SelectedItem="{Binding SelectedCash, Mode=TwoWay}"
+                                      Height="230">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="날짜" Binding="{Binding DateText, Mode=OneWay}" Width="100"/>
+                                    <DataGridTextColumn Header="잔고" Binding="{Binding BalanceText, Mode=OneWay}" SortMemberPath="Model.Balance" Width="*"
+                                                        ElementStyle="{StaticResource Cell.Number}"/>
+                                    <DataGridTextColumn Header="메모" Binding="{Binding Note, Mode=OneWay}" ElementStyle="{StaticResource Cell.Text}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="아직 기록이 없습니다.&#10;위에 잔고를 넣고 [기록]을 누르세요." Style="{StaticResource Text.EmptyHint}"
+                                       Visibility="{Binding HasItems, ElementName=CashGrid, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
+                        </Grid>
+                        <Button Content="선택 기록 삭제" Style="{StaticResource Button.Danger}" Command="{Binding DeleteCashCommand}"
+                                HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 매출 -->
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="월 매출 기록" Style="{StaticResource Text.Section}"/>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="월 (연-월)" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding NewRevenueMonthText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="출처" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding NewRevenueSource, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="입금액 (플랫폼 수수료를 뺀 실제 입금액)" Style="{StaticResource Text.Label}"/>
+                        <TextBox Text="{Binding NewRevenueAmountText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                        <TextBlock Text="메모" Style="{StaticResource Text.Label}"/>
+                        <DockPanel Margin="0,0,0,4">
+                            <Button DockPanel.Dock="Right" Content="기록" Style="{StaticResource Button.Primary}"
+                                    Command="{Binding AddRevenueCommand}" Margin="8,0,0,0"/>
+                            <TextBox Text="{Binding NewRevenueNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </DockPanel>
+                        <TextBlock Text="{Binding RevenueError}" Style="{StaticResource Text.Error}"
+                                   Visibility="{Binding RevenueError, Converter={StaticResource TextToVisibility}}"/>
+                        <Grid Margin="0,12,0,8">
+                            <DataGrid x:Name="RevenueGrid" ItemsSource="{Binding RevenueRows}" SelectedItem="{Binding SelectedRevenue, Mode=TwoWay}"
+                                      Height="230">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="월" Binding="{Binding MonthText, Mode=OneWay}" Width="80"/>
+                                    <DataGridTextColumn Header="출처" Binding="{Binding Source, Mode=OneWay}" ElementStyle="{StaticResource Cell.Text}" Width="*"/>
+                                    <DataGridTextColumn Header="금액" Binding="{Binding AmountText, Mode=OneWay}" SortMemberPath="Model.Amount" Width="*"
+                                                        ElementStyle="{StaticResource Cell.Number}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="매출 기록이 없습니다.&#10;출시 전이면 비워 두세요." Style="{StaticResource Text.EmptyHint}"
+                                       Visibility="{Binding HasItems, ElementName=RevenueGrid, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
+                        </Grid>
+                        <Button Content="선택 기록 삭제" Style="{StaticResource Button.Danger}" Command="{Binding DeleteRevenueCommand}"
+                                HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 고정비 -->
+                <Border Grid.Column="4" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <Button DockPanel.Dock="Right" Content="+ 새 항목" Command="{Binding NewExpenseCommand}" Margin="0"
+                                    Style="{StaticResource Button.Small}"/>
+                            <TextBlock Text="매월 나가는 고정비" Style="{StaticResource Text.Section}" Margin="0" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Grid Margin="0,0,0,12">
+                            <DataGrid x:Name="ExpenseGrid" ItemsSource="{Binding ExpenseRows}" SelectedItem="{Binding SelectedExpense, Mode=TwoWay}"
+                                      Height="190">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="항목" Binding="{Binding Name, Mode=OneWay}" ElementStyle="{StaticResource Cell.Text}" Width="*" MinWidth="90"/>
+                                    <DataGridTextColumn Header="분류" Binding="{Binding CategoryLabel, Mode=OneWay}" Width="86"/>
+                                    <DataGridTextColumn Header="월 금액" Binding="{Binding AmountText, Mode=OneWay}" SortMemberPath="Model.MonthlyAmount" Width="110"
+                                                        ElementStyle="{StaticResource Cell.Number}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Text="고정비가 없습니다.&#10;아래 칸을 채우고 [저장]을 누르세요." Style="{StaticResource Text.EmptyHint}"
+                                       Visibility="{Binding HasItems, ElementName=ExpenseGrid, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
+                        </Grid>
+
+                        <TextBlock Text="{Binding ExpenseHeader}" Style="{StaticResource Text.Strong}" Margin="0,0,0,8"/>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="130"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="항목 이름" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding ExpenseName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="분류" Style="{StaticResource Text.Label}"/>
+                                <ComboBox ItemsSource="{Binding ExpenseCategoryOptions}" DisplayMemberPath="Label"
+                                          SelectedItem="{Binding SelectedExpenseCategory, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="130"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="월 금액" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding ExpenseAmountText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="2" Content="사용 중" IsChecked="{Binding ExpenseActive, Mode=TwoWay}"
+                                      VerticalAlignment="Bottom" Margin="0,0,0,7"/>
+                        </Grid>
+                        <TextBlock Text="메모" Style="{StaticResource Text.Label}"/>
+                        <TextBox Text="{Binding ExpenseNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="저장" Style="{StaticResource Button.Primary}" Command="{Binding SaveExpenseCommand}"/>
+                            <Button Content="삭제" Style="{StaticResource Button.Danger}" Command="{Binding DeleteExpenseCommand}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding ExpenseError}" Style="{StaticResource Text.Error}"
+                                   Visibility="{Binding ExpenseError, Converter={StaticResource TextToVisibility}}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

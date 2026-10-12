@@ -1,0 +1,201 @@
+<UserControl x:Class="StudioOps.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:StudioOps.ViewModels;assembly=StudioOps.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
+             d:DesignWidth="1150" d:DesignHeight="1100">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="28,24,28,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="400"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,18">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource Text.PageTitle}"/>
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.Subtitle}"/>
+            </StackPanel>
+
+            <!-- 기본 설정 -->
+            <StackPanel Grid.Row="1">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="회사·근무" Style="{StaticResource Text.Section}"/>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="170"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="110"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="회사 이름" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding CompanyName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="사업 개시일" Style="{StaticResource Text.Label}"/>
+                                <DatePicker SelectedDate="{Binding FoundedDate, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="급여일 (매월)" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding PayDayText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="영업 요일 (가동일 계산)" Style="{StaticResource Text.Label}"/>
+                        <ItemsControl ItemsSource="{Binding DayOptions}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:DayOption}">
+                                    <CheckBox Content="{Binding Label}" IsChecked="{Binding IsChecked, Mode=TwoWay}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="요율 (%)" Style="{StaticResource Text.Section}"/>
+                        <UniformGrid Columns="3">
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,12,12">
+                                <TextBlock Text="사업주 4대보험 부담률" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding EmployerInsuranceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,12,12">
+                                <TextBlock Text="퇴직금 적립률" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding SeveranceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,0,12">
+                                <TextBlock Text="최저임금 (시급, 원)" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding MinimumWageText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,12,12">
+                                <TextBlock Text="사업소득 원천징수 소득세율" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding IncomeTaxText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,12,12">
+                                <TextBlock Text="지방소득세 (소득세 대비)" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding LocalTaxText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,0,12">
+                                <TextBlock Text="부가세율" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding VatText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </UniformGrid>
+                        <CheckBox Content="원천세 반기별 납부 승인을 받았음 (7월 10일·1월 10일에 신고·납부)"
+                                  IsChecked="{Binding SemiAnnualWithholding, Mode=TwoWay}" Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding RatesNote}" Style="{StaticResource Text.Caption}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="채용 판단·알림 기준" Style="{StaticResource Text.Section}"/>
+                        <UniformGrid Columns="3">
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,12,12">
+                                <TextBlock Text="최소 런웨이 (개월, 매출 0 가정)" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding MinRunwayText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,12,12">
+                                <TextBlock Text="병목 반복 최소 개월" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding MinBottleneckText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,0,12">
+                                <TextBlock Text="외주비 기준 (총비용 대비 %)" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding OutsourcingRatioText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,12,12">
+                                <TextBlock Text="외주비 기준 연속 개월" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding OutsourcingMonthsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,12,12">
+                                <TextBlock Text="두루누리 월보수 기준 (원 미만)" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding DurunuriText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,0,12">
+                                <TextBlock Text="일정 기본 표시 기간 (일)" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding AlertWindowText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Field}" Margin="0,0,12,12">
+                                <TextBlock Text="검수 후 미지급 알림 (일)" Style="{StaticResource Text.Label}"/>
+                                <TextBox Text="{Binding UnpaidDaysText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="설정 저장" Style="{StaticResource Button.Primary}" Command="{Binding SaveCommand}"/>
+                    <Button Content="되돌리기" Command="{Binding RevertCommand}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding Error}" Style="{StaticResource Text.Error}"
+                           Visibility="{Binding Error, Converter={StaticResource TextToVisibility}}"/>
+            </StackPanel>
+
+            <!-- 공휴일·데이터 파일 -->
+            <StackPanel Grid.Row="1" Grid.Column="2">
+                <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <CheckBox DockPanel.Dock="Right" Content="지난 날짜 포함" IsChecked="{Binding ShowPastHolidays, Mode=TwoWay}"
+                                      Margin="0" VerticalAlignment="Center"/>
+                            <TextBlock Text="공휴일 · 휴무일" Style="{StaticResource Text.Section}" Margin="0" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,8"
+                                   Text="공휴일은 가동일과 신고 기한(다음 영업일) 계산에, 회사 휴무일은 가동일 계산에만 씁니다. 2026–2027년 공휴일이 들어 있으니 새로 지정된 임시공휴일이나 창립기념일 같은 휴무일을 추가하세요."/>
+                        <DataGrid ItemsSource="{Binding Holidays}" SelectedItem="{Binding SelectedHoliday, Mode=TwoWay}" Height="260">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="날짜" Binding="{Binding DateText, Mode=OneWay}" Width="130"/>
+                                <DataGridTextColumn Header="이름" Binding="{Binding Name, Mode=OneWay}" ElementStyle="{StaticResource Cell.Text}" Width="*"/>
+                                <DataGridTextColumn Header="구분" Binding="{Binding KindLabel, Mode=OneWay}" Width="76"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <Grid Margin="0,10,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <DatePicker SelectedDate="{Binding NewHolidayDate, Mode=TwoWay}"/>
+                            <TextBox Grid.Column="2" Text="{Binding NewHolidayName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="휴무일 이름"/>
+                        </Grid>
+                        <CheckBox IsChecked="{Binding NewHolidayIsStatutory, Mode=TwoWay}" Margin="0,0,0,8">
+                            <TextBlock TextWrapping="Wrap"
+                                       Text="법정 공휴일입니다 (임시공휴일 등 — 신고 기한도 다음 영업일로 미룸). 회사 휴무일이면 체크하지 마세요."/>
+                        </CheckBox>
+                        <WrapPanel>
+                            <Button Content="추가" Style="{StaticResource Button.Small}" Command="{Binding AddHolidayCommand}" Margin="0,0,6,6"/>
+                            <Button Content="선택 삭제" Style="{StaticResource Button.Small}" Command="{Binding RemoveHolidayCommand}" Margin="0,0,6,6"/>
+                            <Button Content="기본 공휴일 다시 넣기" Style="{StaticResource Button.Small}" Command="{Binding RestoreHolidaysCommand}"
+                                    Margin="0,0,6,6"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="데이터 파일" Style="{StaticResource Text.Section}"/>
+                        <TextBlock Text="{Binding DataFileNote}" Style="{StaticResource Text.Caption}" Margin="0,0,0,10"/>
+                        <Button Content="파일 화면으로" HorizontalAlignment="Left"
+                                Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="file"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

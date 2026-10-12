@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    외부 테스트 프레임워크 없이 동작하는 자체 테스트 러너입니다.
+    실행 방법은 README.md의 '테스트' 항목을 보세요.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>StudioOps.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\StudioOps.Core\StudioOps.Core.csproj" />
+    <ProjectReference Include="..\..\src\StudioOps.ViewModels\StudioOps.ViewModels.csproj" />
+  </ItemGroup>
+
+</Project>
