@@ -124,7 +124,7 @@
                                             CommandParameter="{Binding NextStep.Target}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="바로 가기"/>
-                                            <Path Data="M 0,4 L 9,4 M 5.5,0.5 L 9,4 L 5.5,7.5" Stroke="White" StrokeThickness="1.6"
+                                            <Path Data="M 0,4 L 9,4 M 5.5,0.5 L 9,4 L 5.5,7.5" Stroke="{StaticResource Brush.OnAccent}" StrokeThickness="1.6"
                                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                                   VerticalAlignment="Center" Margin="7,1,0,0"/>
                                         </StackPanel>
@@ -228,7 +228,7 @@
                                                    HorizontalAlignment="Right" Margin="0,16,0,0"/>
                                         <!-- 세로선과 점 -->
                                         <Rectangle Grid.Column="1" Width="2" Fill="{StaticResource Brush.Border}" HorizontalAlignment="Center"/>
-                                        <Ellipse Grid.Column="1" Width="12" Height="12" Fill="{StaticResource Brush.Surface}"
+                                        <Ellipse Grid.Column="1" Width="12" Height="12" Fill="{StaticResource Brush.Window}"
                                                  Stroke="{StaticResource Brush.Accent}" StrokeThickness="3"
                                                  HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,20,0,0"/>
                                         <Border Grid.Column="2" Style="{StaticResource Card}" Margin="0,0,0,10" Padding="16,12">

@@ -91,11 +91,6 @@ public sealed class WpfDialogService : IDialogService
         string title,
         MessageBoxButton buttons,
         MessageBoxImage image,
-        MessageBoxResult defaultResult = MessageBoxResult.None)
-    {
-        var owner = Owner;
-        return owner is null
-            ? MessageBox.Show(message, title, buttons, image, defaultResult)
-            : MessageBox.Show(owner, message, title, buttons, image, defaultResult);
-    }
+        MessageBoxResult defaultResult = MessageBoxResult.None) =>
+        MessageDialog.Show(Owner, message, title, buttons, image, defaultResult);
 }

@@ -83,8 +83,8 @@
                                       Height="230">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="날짜" Binding="{Binding DateText, Mode=OneWay}" Width="100"/>
-                                    <DataGridTextColumn Header="잔고" Binding="{Binding BalanceText, Mode=OneWay}" SortMemberPath="Model.Balance" Width="*"
-                                                        ElementStyle="{StaticResource Cell.Number}"/>
+                                    <DataGridTextColumn Header="잔고" Binding="{Binding BalanceText, Mode=OneWay}" SortMemberPath="Model.Balance" Width="Auto"
+                                                        MinWidth="90" ElementStyle="{StaticResource Cell.Number}"/>
                                     <DataGridTextColumn Header="메모" Binding="{Binding Note, Mode=OneWay}" ElementStyle="{StaticResource Cell.Text}" Width="*"/>
                                 </DataGrid.Columns>
                             </DataGrid>
@@ -131,7 +131,7 @@
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="월" Binding="{Binding MonthText, Mode=OneWay}" Width="80"/>
                                     <DataGridTextColumn Header="출처" Binding="{Binding Source, Mode=OneWay}" ElementStyle="{StaticResource Cell.Text}" Width="*"/>
-                                    <DataGridTextColumn Header="금액" Binding="{Binding AmountText, Mode=OneWay}" SortMemberPath="Model.Amount" Width="*"
+                                    <DataGridTextColumn Header="금액" Binding="{Binding AmountText, Mode=OneWay}" SortMemberPath="Model.Amount" Width="Auto" MinWidth="90"
                                                         ElementStyle="{StaticResource Cell.Number}"/>
                                 </DataGrid.Columns>
                             </DataGrid>

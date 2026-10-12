@@ -134,7 +134,7 @@
 
                             <CheckBox Content="근로자성 '높음'인 외주도 근로자로 보고 계산 (가정)"
                                       IsChecked="{Binding IncludeRiskyContractors, Mode=TwoWay}"/>
-                            <TextBlock Text="{Binding RiskyContractorText}" Style="{StaticResource Text.Caption}" Margin="22,2,0,0"/>
+                            <TextBlock Text="{Binding RiskyContractorText}" Style="{StaticResource Text.Caption}" Margin="28,0,0,0"/>
                         </StackPanel>
 
                         <Border Grid.Column="2" Style="{StaticResource Callout}" VerticalAlignment="Top">

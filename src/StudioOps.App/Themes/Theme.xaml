@@ -5,34 +5,83 @@
                     xmlns:vm="clr-namespace:StudioOps.ViewModels;assembly=StudioOps.ViewModels"
                     mc:Ignorable="d">
 
+    <!--
+        검정 테마
+        - 바탕은 완전한 검정(#000). 카드·표·팝업은 밝기를 한 단계씩 올려 층을 나눕니다(그림자 대신).
+        - 강조색은 하나(인디고)만 씁니다: 지금 위치(선택된 메뉴·탭), 주 버튼, 포커스, 링크, 이번 달 막대.
+        - 초록·주황·빨강·하늘색은 상태(정상·주의·위험·안내)에만 씁니다.
+        - 입력칸·드롭다운·달력·체크박스·스크롤바·툴팁은 .NET 9의 Fluent 테마(App.xaml에서 먼저 불러옴)를 바탕으로 합니다.
+    -->
+
     <!-- ── 글꼴 ─────────────────────────────────────────────── -->
     <FontFamily x:Key="Font.Main">Pretendard, Malgun Gothic, NanumGothic, Segoe UI</FontFamily>
     <FontFamily x:Key="Font.Icon">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
     <!-- ── 색 ───────────────────────────────────────────────── -->
-    <SolidColorBrush x:Key="Brush.Window" Color="#F3F4F7"/>
-    <SolidColorBrush x:Key="Brush.Surface" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Brush.SurfaceAlt" Color="#F7F8FA"/>
-    <SolidColorBrush x:Key="Brush.Border" Color="#E1E4EA"/>
-    <SolidColorBrush x:Key="Brush.BorderStrong" Color="#C9CED8"/>
-    <SolidColorBrush x:Key="Brush.Text" Color="#1B2130"/>
-    <SolidColorBrush x:Key="Brush.TextMuted" Color="#667085"/>
-    <SolidColorBrush x:Key="Brush.Accent" Color="#4A5BD4"/>
-    <SolidColorBrush x:Key="Brush.AccentHover" Color="#3A4ABF"/>
-    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#ECEEFC"/>
-    <SolidColorBrush x:Key="Brush.Sidebar" Color="#171B27"/>
-    <SolidColorBrush x:Key="Brush.SidebarHover" Color="#202534"/>
-    <SolidColorBrush x:Key="Brush.SidebarActive" Color="#2A3043"/>
-    <SolidColorBrush x:Key="Brush.SidebarText" Color="#A9B0C0"/>
-    <SolidColorBrush x:Key="Brush.Good" Color="#15803D"/>
-    <SolidColorBrush x:Key="Brush.GoodSoft" Color="#E7F5EC"/>
-    <SolidColorBrush x:Key="Brush.Warn" Color="#B45309"/>
-    <SolidColorBrush x:Key="Brush.WarnSoft" Color="#FDF2E3"/>
-    <SolidColorBrush x:Key="Brush.Bad" Color="#C62828"/>
-    <SolidColorBrush x:Key="Brush.BadSoft" Color="#FCEBEB"/>
-    <SolidColorBrush x:Key="Brush.Info" Color="#2557D6"/>
-    <SolidColorBrush x:Key="Brush.InfoSoft" Color="#EAF0FD"/>
-    <SolidColorBrush x:Key="Brush.Bar" Color="#9AA6EA"/>
+    <Color x:Key="Color.Canvas">#000000</Color>
+    <Color x:Key="Color.Panel">#0E0F13</Color>
+    <Color x:Key="Color.Raised">#17181E</Color>
+    <Color x:Key="Color.Hover">#20222A</Color>
+    <Color x:Key="Color.Line">#25272F</Color>
+    <Color x:Key="Color.LineMid">#30333D</Color>
+    <Color x:Key="Color.LineStrong">#454857</Color>
+    <Color x:Key="Color.Ink">#ECEDF2</Color>
+    <Color x:Key="Color.Muted">#9A9DAC</Color>
+    <Color x:Key="Color.Accent">#8C94FF</Color>
+
+    <SolidColorBrush x:Key="Brush.Window" Color="{StaticResource Color.Canvas}"/>
+    <SolidColorBrush x:Key="Brush.Surface" Color="{StaticResource Color.Panel}"/>
+    <SolidColorBrush x:Key="Brush.SurfaceAlt" Color="{StaticResource Color.Raised}"/>
+    <SolidColorBrush x:Key="Brush.Hover" Color="{StaticResource Color.Hover}"/>
+    <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Line}"/>
+    <SolidColorBrush x:Key="Brush.BorderMid" Color="{StaticResource Color.LineMid}"/>
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="{StaticResource Color.LineStrong}"/>
+    <SolidColorBrush x:Key="Brush.Text" Color="{StaticResource Color.Ink}"/>
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="{StaticResource Color.Muted}"/>
+    <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}"/>
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#A7ADFF"/>
+    <SolidColorBrush x:Key="Brush.AccentPressed" Color="#7A82EE"/>
+    <SolidColorBrush x:Key="Brush.AccentSoft" Color="#1C1F3A"/>
+    <!-- 강조색·상태색으로 칠한 면 위의 글자 -->
+    <SolidColorBrush x:Key="Brush.OnAccent" Color="#07080D"/>
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="{StaticResource Color.Canvas}"/>
+    <SolidColorBrush x:Key="Brush.SidebarHover" Color="#101116"/>
+    <SolidColorBrush x:Key="Brush.SidebarActive" Color="#181A22"/>
+    <SolidColorBrush x:Key="Brush.SidebarText" Color="{StaticResource Color.Muted}"/>
+    <SolidColorBrush x:Key="Brush.Good" Color="#4CD68C"/>
+    <SolidColorBrush x:Key="Brush.GoodSoft" Color="#0F2519"/>
+    <SolidColorBrush x:Key="Brush.Warn" Color="#F2B54A"/>
+    <SolidColorBrush x:Key="Brush.WarnSoft" Color="#2A200C"/>
+    <SolidColorBrush x:Key="Brush.Bad" Color="#FF7070"/>
+    <SolidColorBrush x:Key="Brush.BadSoft" Color="#2F1416"/>
+    <SolidColorBrush x:Key="Brush.Info" Color="#55C6F2"/>
+    <SolidColorBrush x:Key="Brush.InfoSoft" Color="#0C2331"/>
+    <SolidColorBrush x:Key="Brush.Bar" Color="#525AA4"/>
+
+    <!-- ── Fluent 테마 색 맞춤 ───────────────────────────────── -->
+    <!-- Fluent 컨트롤(체크박스·달력·입력칸 밑줄·드롭다운 선택 표시)이 윈도우 강조색 대신 앱 강조색을 쓰게 합니다. -->
+    <Color x:Key="{x:Static SystemColors.AccentColorKey}">#5D66E6</Color>
+    <Color x:Key="{x:Static SystemColors.AccentColorLight1Key}">#757DF4</Color>
+    <Color x:Key="{x:Static SystemColors.AccentColorLight2Key}">#8C94FF</Color>
+    <Color x:Key="{x:Static SystemColors.AccentColorLight3Key}">#B6BBFF</Color>
+    <Color x:Key="{x:Static SystemColors.AccentColorDark1Key}">#4A52C8</Color>
+    <Color x:Key="{x:Static SystemColors.AccentColorDark2Key}">#3940A3</Color>
+    <Color x:Key="{x:Static SystemColors.AccentColorDark3Key}">#282D78</Color>
+    <!-- 팝업(드롭다운·달력·오른쪽 클릭 메뉴·툴팁)을 회색 대신 검정 계열로 -->
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="{StaticResource Color.Raised}"/>
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="{StaticResource Color.LineMid}"/>
+    <SolidColorBrush x:Key="DatePickerPopupBackground" Color="{StaticResource Color.Raised}"/>
+    <SolidColorBrush x:Key="CalendarViewBackground" Color="{StaticResource Color.Raised}"/>
+    <SolidColorBrush x:Key="CalendarViewBorderBrush" Color="{StaticResource Color.LineMid}"/>
+    <SolidColorBrush x:Key="ContextMenuBackground" Color="{StaticResource Color.Raised}"/>
+    <SolidColorBrush x:Key="ContextMenuBorderBrush" Color="{StaticResource Color.LineMid}"/>
+    <SolidColorBrush x:Key="FlyoutBackground" Color="{StaticResource Color.Raised}"/>
+    <SolidColorBrush x:Key="FlyoutBorderBrush" Color="{StaticResource Color.LineMid}"/>
+    <SolidColorBrush x:Key="ToolTipBackgroundBrush" Color="{StaticResource Color.Raised}"/>
+    <SolidColorBrush x:Key="ToolTipBorderBrush" Color="{StaticResource Color.LineMid}"/>
+    <SolidColorBrush x:Key="ToolTipForegroundBrush" Color="{StaticResource Color.Ink}"/>
+    <!-- 표 머리글 오른쪽 빈칸도 머리글과 같은 색 -->
+    <SolidColorBrush x:Key="DataGridHeaderBackground" Color="Transparent"/>
 
     <!-- ── 글자 ─────────────────────────────────────────────── -->
     <Style x:Key="Text.PageTitle" TargetType="TextBlock">
@@ -106,14 +155,14 @@
         <Setter Property="Background" Value="{StaticResource Brush.Surface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="Padding" Value="18"/>
     </Style>
     <Style x:Key="Callout" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource Brush.SurfaceAlt}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
+        <Setter Property="CornerRadius" Value="6"/>
         <Setter Property="Padding" Value="12,10"/>
     </Style>
     <Style x:Key="Field" TargetType="StackPanel">
@@ -132,16 +181,17 @@
     </Style>
 
     <!-- ── 버튼 ─────────────────────────────────────────────── -->
+    <!-- 키보드(Tab)로 옮겨 왔을 때만 Fluent식 흰 테두리가 보입니다(마우스로 누를 때는 안 보임). -->
     <Style TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource DefaultControlFocusVisualStyle}"/>
         <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
-        <Setter Property="Background" Value="{StaticResource Brush.Surface}"/>
+        <Setter Property="Background" Value="{StaticResource Brush.SurfaceAlt}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="14,7"/>
         <Setter Property="Margin" Value="0,0,8,0"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -149,19 +199,19 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="6"
+                            CornerRadius="4"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.SurfaceAlt}"/>
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.Hover}"/>
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.Surface}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
+                            <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -170,7 +220,7 @@
     </Style>
 
     <Style x:Key="Button.Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Foreground" Value="{StaticResource Brush.OnAccent}"/>
         <Setter Property="Background" Value="{StaticResource Brush.Accent}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -181,16 +231,21 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="6"
+                            CornerRadius="4"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.AccentHover}"/>
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Brush.AccentHover}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.AccentPressed}"/>
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Brush.AccentPressed}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
+                            <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -200,7 +255,7 @@
 
     <Style x:Key="Button.Danger" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Foreground" Value="{StaticResource Brush.Bad}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderMid}"/>
     </Style>
 
     <Style x:Key="Button.Small" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -211,20 +266,19 @@
     <!-- 왼쪽 메뉴 아래의 '열린 파일' 칸 -->
     <Style x:Key="Button.Sidebar" TargetType="Button">
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource DefaultControlFocusVisualStyle}"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Root" Background="#1F2433" BorderBrush="#2E3447" BorderThickness="1" CornerRadius="8" Padding="12,9">
+                    <Border x:Name="Root" Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}"
+                            BorderThickness="1" CornerRadius="6" Padding="12,9">
                         <ContentPresenter HorizontalAlignment="Stretch"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.SidebarActive}"/>
-                        </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Brush.BorderMid}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -236,6 +290,8 @@
     <Style x:Key="Button.Tile" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Padding" Value="16,14"/>
         <Setter Property="Margin" Value="0"/>
+        <Setter Property="Background" Value="{StaticResource Brush.Surface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -249,11 +305,8 @@
                             <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.AccentSoft}"/>
                             <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
                         </Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
-                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
+                            <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -264,10 +317,10 @@
     <!-- 글자처럼 보이는 버튼(화면 이동 등) -->
     <Style x:Key="Button.Link" TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource Brush.Accent}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource DefaultControlFocusVisualStyle}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         <Setter Property="Padding" Value="0,2"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -286,7 +339,7 @@
                             <Setter Property="Foreground" Value="{StaticResource Brush.AccentHover}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45"/>
+                            <Setter Property="Opacity" Value="0.4"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -294,14 +347,10 @@
         </Setter>
     </Style>
 
-    <!-- ── 입력 ─────────────────────────────────────────────── -->
-    <Style TargetType="TextBox">
+    <!-- ── 입력(Fluent 모양 그대로, 크기만 맞춤) ─────────────── -->
+    <Style TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
         <Setter Property="MinHeight" Value="32"/>
-        <Setter Property="Padding" Value="6,4"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}"/>
-        <Setter Property="Background" Value="{StaticResource Brush.Surface}"/>
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
         <Setter Property="FontSize" Value="13"/>
     </Style>
     <Style x:Key="TextBox.Multiline" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
@@ -311,49 +360,74 @@
         <Setter Property="VerticalContentAlignment" Value="Top"/>
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
     </Style>
-    <Style TargetType="ComboBox">
+    <Style TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
         <Setter Property="MinHeight" Value="32"/>
-        <Setter Property="Padding" Value="8,5"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="13"/>
     </Style>
-    <Style TargetType="DatePicker">
+    <Style TargetType="DatePicker" BasedOn="{StaticResource DefaultDatePickerStyle}">
         <Setter Property="MinHeight" Value="32"/>
-        <Setter Property="Padding" Value="4,3"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="SelectedDateFormat" Value="Short"/>
     </Style>
-    <Style TargetType="CheckBox">
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
+    <Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}">
+        <!-- Fluent 기본값(최소 너비 120, 높이 32)은 요일 칸·표 칸에 비해 커서 줄입니다. -->
+        <Setter Property="MinWidth" Value="0"/>
+        <Setter Property="MinHeight" Value="26"/>
+        <Setter Property="Padding" Value="8,0,0,0"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Margin" Value="0,2,12,2"/>
+        <Setter Property="Margin" Value="0,2,14,2"/>
     </Style>
     <!-- 목록·스크롤 영역은 클릭해도 점선 포커스 테두리가 생기지 않게 합니다(입력 칸·버튼은 그대로). -->
-    <Style TargetType="ItemsControl">
+    <Style TargetType="ItemsControl" BasedOn="{StaticResource DefaultItemsControlStyle}">
         <Setter Property="Focusable" Value="False"/>
     </Style>
-    <Style TargetType="ScrollViewer">
+    <!-- Fluent 스크롤 막대 모양은 그대로 쓰되, 내용 위에 겹쳐 그리지 않고 오른쪽에 자리를 따로 둡니다(카드 테두리를 가리지 않게). -->
+    <Style TargetType="ScrollViewer" BasedOn="{StaticResource DefaultScrollViewerStyle}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}"
+                                                CanContentScroll="{TemplateBinding CanContentScroll}"/>
+                        <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Cursor="Arrow"
+                                   Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
+                        <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Orientation="Horizontal" Cursor="Arrow"
+                                   Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}"
+                                   Value="{Binding HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
-    <Style TargetType="ToolTip">
+    <Style TargetType="ToolTip" BasedOn="{StaticResource DefaultToolTipStyle}">
         <Setter Property="FontFamily" Value="{StaticResource Font.Main}"/>
         <Setter Property="FontSize" Value="12"/>
     </Style>
 
     <!-- 얇은 진행 막대(0~1) -->
     <Style x:Key="Progress.Thin" TargetType="ProgressBar">
-        <Setter Property="Height" Value="8"/>
+        <Setter Property="Height" Value="6"/>
         <Setter Property="Minimum" Value="0"/>
         <Setter Property="Maximum" Value="1"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
                     <Grid>
-                        <Border x:Name="PART_Track" CornerRadius="4" Background="{StaticResource Brush.SurfaceAlt}"
-                                BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"/>
-                        <Border x:Name="PART_Indicator" CornerRadius="4" Background="{StaticResource Brush.Good}" HorizontalAlignment="Left"/>
+                        <Border x:Name="PART_Track" CornerRadius="3" Background="{StaticResource Brush.Hover}"/>
+                        <Border x:Name="PART_Indicator" CornerRadius="3" Background="{StaticResource Brush.Good}" HorizontalAlignment="Left"/>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
@@ -374,14 +448,52 @@
         </Style.Triggers>
     </Style>
 
-    <Style TargetType="DataGridColumnHeader">
-        <Setter Property="Background" Value="{StaticResource Brush.SurfaceAlt}"/>
+    <!-- 머리글·칸은 Fluent가 정한 기본(암시적) 스타일을 같은 방식으로 덮어써야 적용됩니다(표 스타일의 ColumnHeaderStyle보다 우선). -->
+    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource DefaultDataGridColumnHeaderStyle}">
+        <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="MinHeight" Value="34"/>
         <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <!-- Fluent 머리글은 정렬 화살표 자리를 늘 비워 두어 좁은 열(발주·근로자성)의 제목이 잘리므로, 정렬할 때만 화살표를 그립니다. -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridColumnHeader">
+                    <Grid>
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                            <DockPanel>
+                                <Path x:Name="SortArrow" DockPanel.Dock="Right" Visibility="Collapsed" Margin="4,0,0,0" VerticalAlignment="Center"
+                                      Data="M 0,0 L 3.5,4 L 7,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                            </DockPanel>
+                        </Border>
+                        <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Style="{StaticResource ColumnHeaderGripperStyle}"/>
+                        <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderGripperStyle}"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
+                        </Trigger>
+                        <Trigger Property="SortDirection" Value="Ascending">
+                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="SortArrow" Property="Data" Value="M 0,4 L 3.5,0 L 7,4"/>
+                        </Trigger>
+                        <Trigger Property="SortDirection" Value="Descending">
+                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style TargetType="DataGridCell">
@@ -407,7 +519,7 @@
         </Style.Triggers>
     </Style>
 
-    <Style TargetType="DataGrid">
+    <Style TargetType="DataGrid" BasedOn="{StaticResource DefaultDataGridStyle}">
         <Setter Property="AutoGenerateColumns" Value="False"/>
         <Setter Property="IsReadOnly" Value="True"/>
         <Setter Property="CanUserAddRows" Value="False"/>
@@ -418,12 +530,15 @@
         <Setter Property="HeadersVisibility" Value="Column"/>
         <Setter Property="GridLinesVisibility" Value="Horizontal"/>
         <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource Brush.Border}"/>
+        <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
         <Setter Property="RowHeaderWidth" Value="0"/>
         <Setter Property="MinRowHeight" Value="34"/>
         <Setter Property="Background" Value="{StaticResource Brush.Surface}"/>
-        <Setter Property="RowBackground" Value="{StaticResource Brush.Surface}"/>
+        <Setter Property="RowBackground" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Border.CornerRadius" Value="6"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
         <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
@@ -433,26 +548,27 @@
     <Style x:Key="NavItem" TargetType="ListBoxItem" d:DataContext="{d:DesignInstance Type=vm:NavItem}">
         <Setter Property="Foreground" Value="{StaticResource Brush.SidebarText}"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-        <Setter Property="Margin" Value="0,2"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource DefaultCollectionFocusVisualStyle}"/>
+        <Setter Property="Margin" Value="0,1"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
                     <Grid>
-                        <Border x:Name="Bg" CornerRadius="8" Background="Transparent" Padding="12,9">
+                        <Border x:Name="Bg" CornerRadius="6" Background="Transparent" Padding="12,9">
                             <ContentPresenter VerticalAlignment="Center"/>
                         </Border>
-                        <Border x:Name="Bar" Width="3" HorizontalAlignment="Left" Margin="0,9" CornerRadius="2"
+                        <Border x:Name="Bar" Width="3" HorizontalAlignment="Left" Margin="0,10" CornerRadius="2"
                                 Background="{StaticResource Brush.Accent}" Visibility="Collapsed"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="Bg" Property="Background" Value="{StaticResource Brush.SidebarHover}"/>
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Bg" Property="Background" Value="{StaticResource Brush.SidebarActive}"/>
                             <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
-                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -461,7 +577,7 @@
         <Style.Triggers>
             <!-- 사용법·파일·설정은 위 항목들과 간격을 둡니다. -->
             <DataTrigger Binding="{Binding StartsGroup}" Value="True">
-                <Setter Property="Margin" Value="0,16,0,2"/>
+                <Setter Property="Margin" Value="0,16,0,1"/>
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -476,24 +592,38 @@
     </Style>
 
     <!-- ── 탭 ───────────────────────────────────────────────── -->
+    <!-- 탭 사이 간격(오른쪽 20)은 빼고 글자 둘레에만 포커스 테두리를 그립니다. -->
+    <Style x:Key="Focus.Tab">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle RadiusX="4" RadiusY="4" Margin="-3,-1,17,-1" SnapsToDevicePixels="True"
+                               Stroke="{DynamicResource KeyboardFocusBorderColorBrush}" StrokeThickness="2"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- 탭 제목의 색·굵기는 제목에만 줍니다. TabItem 자체에 주면 그 탭의 내용(표 글자 등)까지 굵게 물려받습니다. -->
     <Style TargetType="TabItem">
-        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}"/>
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Tab}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
                     <Border x:Name="Root" Padding="4,8" Margin="0,0,20,0" BorderThickness="0,0,0,2" BorderBrush="Transparent" Background="Transparent">
-                        <ContentPresenter ContentSource="Header" HorizontalAlignment="Center"/>
+                        <ContentPresenter x:Name="Header" ContentSource="Header" HorizontalAlignment="Center"
+                                          TextElement.Foreground="{StaticResource Brush.TextMuted}"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
-                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
-                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter TargetName="Header" Property="TextElement.Foreground" Value="{StaticResource Brush.Text}"/>
+                            <Setter TargetName="Header" Property="TextElement.FontWeight" Value="SemiBold"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
+                            <Setter TargetName="Header" Property="TextElement.Foreground" Value="{StaticResource Brush.Text}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

@@ -12,6 +12,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Fluent 테마의 반투명 창 배경(Mica)을 끕니다. 이 앱은 바탕을 완전한 검정으로 칠하고 제목 표시줄도 검정으로 맞춥니다. -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Appearance.DisableFluentThemeWindowBackdrop" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\StudioOps.Core\StudioOps.Core.csproj" />
     <ProjectReference Include="..\StudioOps.ViewModels\StudioOps.ViewModels.csproj" />
   </ItemGroup>

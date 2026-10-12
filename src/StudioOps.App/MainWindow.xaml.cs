@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using StudioOps.App.Infrastructure;
 using StudioOps.ViewModels;
 
 namespace StudioOps.App;
@@ -10,6 +11,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        WindowTheme.Apply(this);
         FitToWorkArea();
 
         // 다른 창에서 돌아올 때마다, 공유 폴더 등에서 파일이 바뀌었는지 확인합니다(창이 다 그려진 뒤에).

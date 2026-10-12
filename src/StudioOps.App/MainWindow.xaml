@@ -11,6 +11,7 @@
         WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource Font.Main}"
         Background="{StaticResource Brush.Window}"
+        Foreground="{StaticResource Brush.Text}"
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display"
         AllowDrop="True">
@@ -28,12 +29,17 @@
         </Grid.ColumnDefinitions>
 
         <!-- 왼쪽 메뉴 -->
-        <Border Background="{StaticResource Brush.Sidebar}">
+        <Border Background="{StaticResource Brush.Sidebar}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Margin="24,24,20,18">
-                    <TextBlock Text="StudioOps" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                    <StackPanel Orientation="Horizontal">
+                        <!-- 로고 대신 강조색 픽셀 하나 -->
+                        <Border Width="9" Height="9" CornerRadius="2" Background="{StaticResource Brush.Accent}"
+                                VerticalAlignment="Center" Margin="1,2,10,0"/>
+                        <TextBlock Text="StudioOps" Foreground="{StaticResource Brush.Text}" FontSize="20" FontWeight="Bold"/>
+                    </StackPanel>
                     <TextBlock Text="{Binding CompanyName}" Foreground="{StaticResource Brush.SidebarText}"
-                               FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                               FontSize="12" Margin="20,4,0,0" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
 
                 <!-- 열린 파일 · 오늘 -->
@@ -42,13 +48,13 @@
                             ToolTip="{Binding DataFilePath}">
                         <StackPanel>
                             <TextBlock Text="열린 파일" FontSize="11" Foreground="{StaticResource Brush.SidebarText}"/>
-                            <TextBlock Text="{Binding FileName}" FontSize="13" FontWeight="SemiBold" Foreground="White"
+                            <TextBlock Text="{Binding FileName}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text}"
                                        TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Button>
                     <StackPanel Margin="12,10,0,0">
                         <TextBlock Text="오늘" Foreground="{StaticResource Brush.SidebarText}" FontSize="11"/>
-                        <TextBlock Text="{Binding TodayText}" Foreground="White" FontSize="13" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding TodayText}" Foreground="{StaticResource Brush.Text}" FontSize="13" Margin="0,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -58,10 +64,16 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:NavItem}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icon}" FontSize="16"
+                                <TextBlock x:Name="Icon" Text="{Binding Glyph}" FontFamily="{StaticResource Font.Icon}" FontSize="16"
                                            Width="30" VerticalAlignment="Center"/>
                                 <TextBlock Text="{Binding Title}" FontSize="14" VerticalAlignment="Center"/>
                             </StackPanel>
+                            <DataTemplate.Triggers>
+                                <!-- 지금 보고 있는 화면의 아이콘만 강조색 -->
+                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                    <Setter TargetName="Icon" Property="Foreground" Value="{StaticResource Brush.Accent}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
@@ -82,7 +94,7 @@
                 </DockPanel>
             </Border>
 
-            <Border DockPanel.Dock="Bottom" Background="{StaticResource Brush.Surface}"
+            <Border DockPanel.Dock="Bottom" Background="{StaticResource Brush.Window}"
                     BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,1,0,0" Padding="20,7">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right" Text="{Binding DataFilePath}" FontSize="11"

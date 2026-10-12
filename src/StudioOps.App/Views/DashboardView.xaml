@@ -83,7 +83,7 @@
                                         <DockPanel>
                                             <Border x:Name="Pill" DockPanel.Dock="Left" Style="{StaticResource Badge}" Margin="0,1,10,0"
                                                     VerticalAlignment="Top" Background="{StaticResource Brush.Info}">
-                                                <TextBlock Text="{Binding SeverityLabel}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding SeverityLabel}" Foreground="{StaticResource Brush.OnAccent}" FontSize="11" FontWeight="SemiBold"/>
                                             </Border>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Strong}"/>

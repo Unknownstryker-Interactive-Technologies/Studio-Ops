@@ -30,7 +30,8 @@ public partial class App : Application
         _singleInstance = new Mutex(initiallyOwned: true, SingleInstanceName, out var createdNew);
         if (!createdNew)
         {
-            MessageBox.Show(
+            MessageDialog.Show(
+                null,
                 fileArgument is null
                     ? "StudioOps가 이미 실행 중입니다. 열려 있는 창을 사용하세요."
                     : $"StudioOps가 이미 실행 중입니다. 열려 있는 창에서 [파일 > 열기]로 이 파일을 여세요.\n{fileArgument}",
@@ -154,7 +155,8 @@ public partial class App : Application
                     }
 
                     // 문제 파일은 건드리지 않습니다(공유 폴더 파일일 수도 있음).
-                    var answer = MessageBox.Show(
+                    var answer = MessageDialog.Show(
+                        null,
                         $"이 파일을 열 수 없습니다.\n{path}\n\n{problem}\n\n" +
                         "[예] 다른 파일을 고릅니다\n[아니요] 빈 새 파일로 시작합니다 (이 파일은 그대로 두고, [파일] 화면의 최근 파일에서 다시 열 수 있습니다)\n[취소] 종료합니다",
                         "StudioOps",
@@ -208,7 +210,8 @@ public partial class App : Application
         }
 
         var looksLikeSample = legacy.Settings.CompanyName == "예시 스튜디오";
-        var answer = MessageBox.Show(
+        var answer = MessageDialog.Show(
+            null,
             "이전 버전(1.0)에서 쓰던 데이터가 있습니다.\n" +
             $"{legacyPath}\n직원 {legacy.Employees.Count}명 · 외주처 {legacy.Contractors.Count}곳 · 발주 {legacy.Orders.Count}건" +
             (looksLikeSample ? "\n\n예시 데이터가 들어 있는 파일로 보입니다." : "") +
@@ -230,7 +233,7 @@ public partial class App : Application
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show($"데이터를 옮기지 못해 빈 새 파일로 시작합니다.\n{ex.Message}", "StudioOps",
+            MessageDialog.Show(null, $"데이터를 옮기지 못해 빈 새 파일로 시작합니다.\n{ex.Message}", "StudioOps",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -251,7 +254,7 @@ public partial class App : Application
             WriteLog(ex);
         }
 
-        MessageBox.Show($"옮긴 데이터로는 계산을 할 수 없어 빈 새 파일로 시작합니다. 이전 파일은 그대로 있습니다.\n\n{problem}",
+        MessageDialog.Show(null, $"옮긴 데이터로는 계산을 할 수 없어 빈 새 파일로 시작합니다. 이전 파일은 그대로 있습니다.\n\n{problem}",
             "StudioOps", MessageBoxButton.OK, MessageBoxImage.Warning);
         return false;
     }
@@ -282,7 +285,7 @@ public partial class App : Application
         }
 
         store = _paths.CreateStore(path);
-        MessageBox.Show($"데이터 파일을 만들 수 없습니다.\n{path}\n\n로그: {_paths.ErrorLogPath}", "StudioOps",
+        MessageDialog.Show(null, $"데이터 파일을 만들 수 없습니다.\n{path}\n\n로그: {_paths.ErrorLogPath}", "StudioOps",
             MessageBoxButton.OK, MessageBoxImage.Error);
         return false;
     }
@@ -357,6 +360,7 @@ public partial class App : Application
         }
     }
 
+    // 오류 알림은 화면(테마) 문제로 난 오류일 수도 있으니 Windows 기본 메시지 상자로 띄웁니다.
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         WriteLog(e.Exception);
