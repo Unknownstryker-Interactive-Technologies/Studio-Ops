@@ -24,8 +24,8 @@ public sealed class HolidayRow
     public HolidayRow(Holiday model) => Model = model;
     public Holiday Model { get; }
     public string DateText => Fmt.DateWithDay(Model.Date);
-    public string Name => Model.Name;
-    public string KindLabel => Model.IsStatutory ? "공휴일" : "회사 휴무";
+    public string Name => DefaultHolidays.DisplayName(Model);
+    public string KindLabel => Model.IsStatutory ? L.T("공휴일") : L.T("회사 휴무");
 }
 
 public sealed class SettingsViewModel : PageViewModel
@@ -69,11 +69,27 @@ public sealed class SettingsViewModel : PageViewModel
         AddHolidayCommand = new RelayCommand(AddHoliday);
         RemoveHolidayCommand = new RelayCommand(RemoveHoliday, () => _selectedHoliday is not null);
         RestoreHolidaysCommand = new RelayCommand(RestoreHolidays);
+        LanguageOptions = L.All.Select(l => new Option<AppLanguage>(l, L.NativeName(l))).ToList();
     }
 
-    public override string Title => "설정";
+    /// <summary>화면 언어(이 PC에 저장, 데이터 파일과 무관). 고르면 바로 바뀝니다.</summary>
+    public IReadOnlyList<Option<AppLanguage>> LanguageOptions { get; }
 
-    public override string Subtitle => "회사 정보, 영업일·공휴일, 요율과 판단 기준";
+    public Option<AppLanguage> SelectedLanguage
+    {
+        get => Options.Find(LanguageOptions, Session.Language);
+        set
+        {
+            if (value is not null && value.Value != Session.Language)
+            {
+                Session.ChangeLanguage(value.Value);
+            }
+        }
+    }
+
+    public override string Title => L.T("설정");
+
+    public override string Subtitle => L.T("회사 정보, 영업일·공휴일, 요율과 판단 기준");
 
     public string CompanyName { get => _companyName; set => SetProperty(ref _companyName, value); }
 
@@ -114,8 +130,7 @@ public sealed class SettingsViewModel : PageViewModel
     public string Error { get => _error; private set => SetProperty(ref _error, value); }
 
     public string RatesNote =>
-        "기본값은 2026년 기준 참고치입니다. 사업주 4대보험 부담률은 국민연금 4.75%, 건강보험 3.595%, 장기요양(건강보험료의 약 13%), " +
-        "고용보험 1.15%(150인 미만)에 산재보험 추정치를 더한 값으로, 산재보험료율은 업종마다 다릅니다.";
+        L.T("기본값은 2026년 기준 참고치입니다. 사업주 4대보험 부담률은 국민연금 4.75%, 건강보험 3.595%, 장기요양(건강보험료의 약 13%), 고용보험 1.15%(150인 미만)에 산재보험 추정치를 더한 값으로, 산재보험료율은 업종마다 다릅니다.");
 
     public RelayCommand SaveCommand { get; }
     public RelayCommand RevertCommand { get; }
@@ -162,7 +177,7 @@ public sealed class SettingsViewModel : PageViewModel
     // ── 데이터 파일 ────────────────────────────────────────────────
 
     public string DataFileNote =>
-        $"이 설정은 지금 열린 파일({Session.FileName})에 함께 저장됩니다. 파일 열기·저장·공유·백업은 [파일] 화면에서 합니다.";
+        L.F("이 설정은 지금 열린 파일({0})에 함께 저장됩니다. 파일 열기·저장·공유·백업은 [파일] 화면에서 합니다.", Session.FileName);
 
     public override void Refresh()
     {
@@ -210,7 +225,7 @@ public sealed class SettingsViewModel : PageViewModel
                 return v;
             }
 
-            errors.Add($"{label}: {min}~{max} 사이 숫자");
+            errors.Add(L.F("{0}: {1}~{2} 사이 숫자", label, min, max));
             return 0;
         }
 
@@ -221,7 +236,7 @@ public sealed class SettingsViewModel : PageViewModel
                 return v;
             }
 
-            errors.Add($"{label}: 0~100 사이 % 값");
+            errors.Add(L.F("{0}: 0~100 사이 % 값", label));
             return 0;
         }
 
@@ -232,40 +247,40 @@ public sealed class SettingsViewModel : PageViewModel
                 return v;
             }
 
-            errors.Add($"{label}: 금액");
+            errors.Add(L.F("{0}: 금액", label));
             return 0;
         }
 
-        var payDay = Int(PayDayText, "급여일", 1, 31);
-        var employerRate = Pct(EmployerInsuranceText, "사업주 4대보험 부담률");
-        var severance = Pct(SeveranceText, "퇴직금 적립률");
-        var incomeTax = Pct(IncomeTaxText, "사업소득 원천징수 소득세율");
-        var localTax = Pct(LocalTaxText, "지방소득세(소득세 대비)");
-        var vat = Pct(VatText, "부가세율");
-        var minimumWage = Won(MinimumWageText, "최저임금(시급)");
-        var minRunway = Int(MinRunwayText, "최소 런웨이", 1, 60);
-        var minBottleneck = Int(MinBottleneckText, "병목 최소 개월", 0, 24);
-        var outsourcingRatio = Pct(OutsourcingRatioText, "외주비 비율 기준");
-        var outsourcingMonths = Int(OutsourcingMonthsText, "외주비 연속 개월", 1, 24);
-        var durunuri = Won(DurunuriText, "두루누리 월보수 기준");
-        var alertWindow = Int(AlertWindowText, "일정 표시 기간", 7, 365);
-        var unpaidDays = Int(UnpaidDaysText, "미지급 알림 일수", 0, 120);
+        var payDay = Int(PayDayText, L.T("급여일"), 1, 31);
+        var employerRate = Pct(EmployerInsuranceText, L.T("사업주 4대보험 부담률"));
+        var severance = Pct(SeveranceText, L.T("퇴직금 적립률"));
+        var incomeTax = Pct(IncomeTaxText, L.T("사업소득 원천징수 소득세율"));
+        var localTax = Pct(LocalTaxText, L.T("지방소득세(소득세 대비)"));
+        var vat = Pct(VatText, L.T("부가세율"));
+        var minimumWage = Won(MinimumWageText, L.T("최저임금(시급)"));
+        var minRunway = Int(MinRunwayText, L.T("최소 런웨이"), 1, 60);
+        var minBottleneck = Int(MinBottleneckText, L.T("병목 최소 개월"), 0, 24);
+        var outsourcingRatio = Pct(OutsourcingRatioText, L.T("외주비 비율 기준"));
+        var outsourcingMonths = Int(OutsourcingMonthsText, L.T("외주비 연속 개월"), 1, 24);
+        var durunuri = Won(DurunuriText, L.T("두루누리 월보수 기준"));
+        var alertWindow = Int(AlertWindowText, L.T("일정 표시 기간"), 7, 365);
+        var unpaidDays = Int(UnpaidDaysText, L.T("미지급 알림 일수"), 0, 120);
 
         var days = DayOptions.Where(d => d.IsChecked).Select(d => d.Day).ToList();
         if (days.Count == 0)
         {
-            errors.Add("영업 요일을 하루 이상 고르세요");
+            errors.Add(L.T("영업 요일을 하루 이상 고르세요"));
         }
 
         var founded = InputParser.ToDateOnly(FoundedDate);
         if (founded is { } f && f > Session.Today)
         {
-            errors.Add("사업 개시일은 오늘보다 뒤일 수 없습니다");
+            errors.Add(L.T("사업 개시일은 오늘보다 뒤일 수 없습니다"));
         }
 
         if (errors.Count > 0)
         {
-            Error = "확인할 항목 — " + string.Join(" · ", errors);
+            Error = L.T("확인할 항목 — ") + string.Join(" · ", errors);
             return;
         }
 
@@ -290,7 +305,7 @@ public sealed class SettingsViewModel : PageViewModel
         s.UnpaidAlertDays = unpaidDays;
 
         Error = "";
-        if (!CommitChange("설정 저장"))
+        if (!CommitChange(L.T("상태§설정 저장")))
         {
             return;
         }
@@ -317,25 +332,25 @@ public sealed class SettingsViewModel : PageViewModel
         var date = InputParser.ToDateOnly(NewHolidayDate);
         if (date is null)
         {
-            Error = "추가할 휴무일 날짜를 고르세요.";
+            Error = L.T("추가할 휴무일 날짜를 고르세요.");
             return;
         }
 
         var holidays = Session.Settings.Holidays;
         if (holidays.Any(h => h.Date == date.Value))
         {
-            Error = $"{Fmt.Date(date)}은(는) 이미 목록에 있습니다.";
+            Error = L.F("{0}은(는) 이미 목록에 있습니다.", Fmt.Date(date));
             return;
         }
 
         holidays.Add(new Holiday
         {
             Date = date.Value,
-            Name = string.IsNullOrWhiteSpace(NewHolidayName) ? (NewHolidayIsStatutory ? "임시공휴일" : "회사 휴무일") : NewHolidayName.Trim(),
+            Name = string.IsNullOrWhiteSpace(NewHolidayName) ? (NewHolidayIsStatutory ? L.T("임시공휴일") : L.T("회사 휴무일")) : NewHolidayName.Trim(),
             IsStatutory = NewHolidayIsStatutory,
         });
         Error = "";
-        if (!CommitChange($"휴무일 추가: {Fmt.Date(date)}"))
+        if (!CommitChange(L.F("휴무일 추가: {0}", Fmt.Date(date))))
         {
             return;
         }
@@ -353,7 +368,7 @@ public sealed class SettingsViewModel : PageViewModel
         }
 
         Session.Settings.Holidays.Remove(_selectedHoliday.Model);
-        if (!CommitChange($"휴무일 삭제: {_selectedHoliday.DateText}"))
+        if (!CommitChange(L.F("휴무일 삭제: {0}", _selectedHoliday.DateText)))
         {
             return;
         }
@@ -374,12 +389,12 @@ public sealed class SettingsViewModel : PageViewModel
             }
         }
 
-        if (!CommitChange($"기본 공휴일 {added}일 추가"))
+        if (!CommitChange(L.F("기본 공휴일 {0}일 추가", added)))
         {
             return;
         }
 
         RebuildHolidays();
-        Dialogs.ShowInfo(added == 0 ? "기본 공휴일이 이미 모두 들어 있습니다." : $"빠져 있던 기본 공휴일 {added}일을 추가했습니다.", "공휴일");
+        Dialogs.ShowInfo(added == 0 ? L.T("기본 공휴일이 이미 모두 들어 있습니다.") : L.F("빠져 있던 기본 공휴일 {0}일을 추가했습니다.", added), L.T("제목§공휴일"));
     }
 }

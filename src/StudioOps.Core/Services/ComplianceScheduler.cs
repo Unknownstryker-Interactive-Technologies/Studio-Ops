@@ -138,20 +138,20 @@ public static class ComplianceScheduler
                 var pieces = new List<string>();
                 if (m.PayrollHeadcount > 0)
                 {
-                    pieces.Add($"근로소득 {m.PayrollHeadcount}명");
+                    pieces.Add(L.F("근로소득 {0}명", m.PayrollHeadcount));
                 }
 
                 if (m.BusinessIncomeCount > 0)
                 {
-                    pieces.Add($"사업소득 {m.BusinessIncomeCount}건(소득세 {Money(m.IncomeTax)}·지방소득세 {Money(m.LocalTax)})");
+                    pieces.Add(L.F("사업소득 {0}건(소득세 {1}·지방소득세 {2})", m.BusinessIncomeCount, Money(m.IncomeTax), Money(m.LocalTax)));
                 }
 
-                parts.Add($"{m.Month.ToKorean()} 지급분: {string.Join(", ", pieces)}");
+                parts.Add(L.F("{0} 지급분: {1}", m.Month.ToDisplay(), string.Join(", ", pieces)));
             }
 
             items.Add(new DueItem(
                 group.Key,
-                "원천세 신고·납부 (지방소득세 포함)",
+                L.T("원천세 신고·납부 (지방소득세 포함)"),
                 string.Join(" / ", parts),
                 DueCategory.Tax,
                 SeverityByDays(group.Key, today)));
@@ -168,8 +168,8 @@ public static class ComplianceScheduler
             {
                 items.Add(new DueItem(
                     due,
-                    "간이지급명세서 제출 (사업소득)",
-                    $"{m.Month.ToKorean()} 지급분 {m.BusinessIncomeCount}건 · 지급액 합계 {Money(m.BusinessIncomeGross)}",
+                    L.T("간이지급명세서 제출 (사업소득)"),
+                    L.F("{0} 지급분 {1}건 · 지급액 합계 {2}", m.Month.ToDisplay(), m.BusinessIncomeCount, Money(m.BusinessIncomeGross)),
                     DueCategory.Tax,
                     SeverityByDays(due, today)));
             }
@@ -184,12 +184,12 @@ public static class ComplianceScheduler
         {
             var ordered = group.OrderBy(x => x.Month).ToList();
             var range = ordered.Count == 1
-                ? ordered[0].Month.ToKorean()
-                : $"{ordered[0].Month.ToKorean()} ~ {ordered[^1].Month.ToKorean()}";
+                ? ordered[0].Month.ToDisplay()
+                : $"{ordered[0].Month.ToDisplay()} ~ {ordered[^1].Month.ToDisplay()}";
             items.Add(new DueItem(
                 group.Key,
-                "간이지급명세서 제출 (근로소득)",
-                $"{range} 지급분",
+                L.T("간이지급명세서 제출 (근로소득)"),
+                L.F("{0} 지급분", range),
                 DueCategory.Tax,
                 SeverityByDays(group.Key, today)));
         }
@@ -206,8 +206,8 @@ public static class ComplianceScheduler
             {
                 items.Add(new DueItem(
                     payday,
-                    "급여 지급 · 임금명세서 교부",
-                    $"지급 대상 {m.PayrollHeadcount}명 · 임금명세서는 5인 미만 사업장도 교부 의무가 있습니다.",
+                    L.T("급여 지급 · 임금명세서 교부"),
+                    L.F("지급 대상 {0}명 · 임금명세서는 5인 미만 사업장도 교부 의무가 있습니다.", m.PayrollHeadcount),
                     DueCategory.Payroll,
                     SeverityByDays(payday, today)));
             }
@@ -217,8 +217,8 @@ public static class ComplianceScheduler
             {
                 items.Add(new DueItem(
                     insuranceDue,
-                    "4대보험료 납부",
-                    $"{m.Month.ToKorean()}분 · 대상 {m.PayrollHeadcount}명",
+                    L.T("4대보험료 납부"),
+                    L.F("{0}분 · 대상 {1}명", m.Month.ToDisplay(), m.PayrollHeadcount),
                     DueCategory.Insurance,
                     SeverityByDays(insuranceDue, today)));
             }
@@ -233,8 +233,8 @@ public static class ComplianceScheduler
             {
                 items.Add(new DueItem(
                     probation,
-                    $"수습 종료 — {e.Name}",
-                    "본채용 여부를 평가 기록과 함께 결정하세요.",
+                    L.F("수습 종료 — {0}", e.Name),
+                    L.T("본채용 여부를 평가 기록과 함께 결정하세요."),
                     DueCategory.Staff,
                     SeverityByDays(probation, today, warnWithinDays: 7)));
             }
@@ -243,8 +243,8 @@ public static class ComplianceScheduler
             {
                 items.Add(new DueItem(
                     contractEnd,
-                    $"계약 종료 — {e.Name}",
-                    "갱신 여부를 미리 정해 서면으로 알리세요.",
+                    L.F("계약 종료 — {0}", e.Name),
+                    L.T("갱신 여부를 미리 정해 서면으로 알리세요."),
                     DueCategory.Staff,
                     SeverityByDays(contractEnd, today, warnWithinDays: 14)));
             }
@@ -254,8 +254,8 @@ public static class ComplianceScheduler
             {
                 items.Add(new DueItem(
                     anniversary,
-                    $"근속 1년 — {e.Name}",
-                    "계속근로 1년 이상(4주 평균 주 15시간 이상)이면 퇴직금 지급 대상이 됩니다.",
+                    L.F("근속 1년 — {0}", e.Name),
+                    L.T("계속근로 1년 이상(4주 평균 주 15시간 이상)이면 퇴직금 지급 대상이 됩니다."),
                     DueCategory.Staff,
                     Severity.Info));
             }
@@ -268,7 +268,7 @@ public static class ComplianceScheduler
         foreach (var order in data.Orders)
         {
             var contractor = data.FindContractor(order.ContractorId);
-            var who = contractor?.Name ?? "(삭제된 외주처)";
+            var who = contractor?.Name ?? L.T("(삭제된 외주처)");
 
             if (order.IsOpen && order.DueDate is { } due)
             {
@@ -276,8 +276,8 @@ public static class ComplianceScheduler
                 {
                     items.Add(new DueItem(
                         due,
-                        $"외주 마감 지남 — {order.Title}",
-                        $"{who} · 마감 {due:yyyy-MM-dd} ({today.DayNumber - due.DayNumber}일 지남)",
+                        L.F("외주 마감 지남 — {0}", order.Title),
+                        L.F("{0} · 마감 {1:yyyy-MM-dd} ({2}일 지남)", who, due, today.DayNumber - due.DayNumber),
                         DueCategory.Outsourcing,
                         Severity.Critical,
                         OrderId: order.Id));
@@ -286,7 +286,7 @@ public static class ComplianceScheduler
                 {
                     items.Add(new DueItem(
                         due,
-                        $"외주 마감 — {order.Title}",
+                        L.F("외주 마감 — {0}", order.Title),
                         $"{who} · {DisplayNames.Of(order.Status)}",
                         DueCategory.Outsourcing,
                         SeverityByDays(due, today),
@@ -306,8 +306,8 @@ public static class ComplianceScheduler
                         : PaymentCalculator.Calculate(order, contractor, settings).NetPayable;
                     items.Add(new DueItem(
                         overdue ? today : alertDate,
-                        overdue ? $"검수 완료 후 미지급 — {order.Title}" : $"지급 예정 — {order.Title}",
-                        $"{who} · 검수 {accepted:yyyy-MM-dd} · 실지급액 {Money(net)}",
+                        overdue ? L.F("검수 완료 후 미지급 — {0}", order.Title) : L.F("지급 예정 — {0}", order.Title),
+                        L.F("{0} · 검수 {1:yyyy-MM-dd} · 실지급액 {2}", who, accepted, Money(net)),
                         DueCategory.Outsourcing,
                         overdue ? Severity.Warning : Severity.Info,
                         OrderId: order.Id));
@@ -330,5 +330,5 @@ public static class ComplianceScheduler
             ? Severity.Critical
             : date.DayNumber - today.DayNumber <= warnWithinDays ? Severity.Warning : Severity.Info;
 
-    private static string Money(decimal value) => $"{value:#,0}원";
+    private static string Money(decimal value) => L.F("{0:#,0}원", value);
 }

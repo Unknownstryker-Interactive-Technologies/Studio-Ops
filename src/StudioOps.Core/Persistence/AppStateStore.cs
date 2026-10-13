@@ -2,12 +2,15 @@ using System.Text.Json;
 
 namespace StudioOps.Core.Persistence;
 
-/// <summary>이 PC에서 마지막으로 연 파일과 최근 파일 목록.</summary>
+/// <summary>이 PC에서 마지막으로 연 파일과 최근 파일 목록, 화면 언어.</summary>
 public sealed class AppState
 {
     public string? LastFile { get; set; }
 
     public List<string> RecentFiles { get; set; } = new();
+
+    /// <summary>화면 언어 코드(ko, en). 없으면 Windows 표시 언어를 따릅니다.</summary>
+    public string? Language { get; set; }
 }
 
 /// <summary>
@@ -38,6 +41,15 @@ public sealed class AppStateStore
     public string? LastFile => State.LastFile;
 
     public IReadOnlyList<string> RecentFiles => State.RecentFiles;
+
+    /// <summary>저장한 화면 언어(없거나 모르는 값이면 null).</summary>
+    public AppLanguage? Language => L.FromCode(State.Language);
+
+    public void RememberLanguage(AppLanguage language)
+    {
+        State.Language = L.Code(language);
+        Save();
+    }
 
     /// <summary>파일을 열었거나 만들었을 때. 최근 목록 맨 위로 올리고 '마지막 파일'로 기억합니다.</summary>
     public void RememberOpened(string filePath)

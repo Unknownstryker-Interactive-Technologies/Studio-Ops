@@ -87,7 +87,7 @@ public sealed class BarItem
         var list = series.ToList();
         var max = list.Count == 0 ? 0m : list.Max(x => x.Amount);
         return list.Select(x => new BarItem(
-                $"{x.Month.Month}월",
+                x.Month.ToShortDisplay(),
                 x.Amount,
                 max <= 0 ? 0 : (double)(x.Amount / max),
                 highlight(x),

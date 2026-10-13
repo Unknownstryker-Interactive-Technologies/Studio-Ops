@@ -16,8 +16,14 @@ public sealed class CashRow
 
 public sealed class RevenueRow
 {
-    public RevenueRow(RevenueRecord model) => Model = model;
+    public RevenueRow(RevenueRecord model, string projectName = "")
+    {
+        Model = model;
+        ProjectName = projectName;
+    }
+
     public RevenueRecord Model { get; }
+    public string ProjectName { get; }
     public string MonthText => Model.Period.ToString();
     public string AmountText => Fmt.Money(Model.Amount);
     public string Source => Model.Source;
@@ -26,9 +32,31 @@ public sealed class RevenueRow
 
 public sealed class ExpenseRow
 {
-    public ExpenseRow(RecurringExpense model) => Model = model;
+    public ExpenseRow(RecurringExpense model, string projectName, DateOnly today)
+    {
+        Model = model;
+        ProjectName = projectName;
+        IsCharged = model.IsChargedOn(today);
+        StartText = model.StartDate is { } start ? Fmt.Date(start) : L.T("처음부터");
+        StatusText = IsCharged
+            ? L.T("사용 중")
+            : model.StartDate is { } s && s > today
+                ? L.T("시작 전")
+                : model.EndDate is { } end ? L.F("{0}까지", Fmt.Date(end)) : L.T("중지");
+    }
+
     public RecurringExpense Model { get; }
-    public string Name => Model.Active ? Model.Name : $"{Model.Name} (중지)";
+    public string ProjectName { get; }
+
+    /// <summary>오늘 내고 있는지(사용 중이고 시작일~끝나는 날 안).</summary>
+    public bool IsCharged { get; }
+
+    public string StartText { get; }
+
+    /// <summary>사용 중 / 2026-10-10까지 / 중지 / 시작 전.</summary>
+    public string StatusText { get; }
+
+    public string Name => Model.Name;
     public string CategoryLabel => DisplayNames.Of(Model.Category);
     public string AmountText => Fmt.Money(Model.MonthlyAmount);
 }
@@ -47,6 +75,7 @@ public sealed class FinanceViewModel : PageViewModel
     private string _newRevenueSource = "";
     private string _newRevenueNote = "";
     private string _revenueError = "";
+    private Option<Guid?>? _newRevenueProject;
 
     private ExpenseRow? _selectedExpense;
     private Guid? _editingExpenseId;
@@ -56,6 +85,8 @@ public sealed class FinanceViewModel : PageViewModel
     private bool _expenseActive = true;
     private string _expenseNote = "";
     private string _expenseError = "";
+    private Option<Guid?>? _expenseProject;
+    private DateTime? _expenseStartDate;
     private bool _suppress;
 
     public FinanceViewModel(StudioSession session) : base(session)
@@ -71,9 +102,9 @@ public sealed class FinanceViewModel : PageViewModel
         LoadExpense(null);
     }
 
-    public override string Title => "자금";
+    public override string Title => L.T("자금");
 
-    public override string Subtitle => "현금·매출·고정비로 월 소진액과 런웨이 계산";
+    public override string Subtitle => L.T("현금·매출·고정비로 월 소진액과 런웨이 계산");
 
     public ObservableCollection<KpiTile> Tiles { get; } = new();
 
@@ -85,8 +116,7 @@ public sealed class FinanceViewModel : PageViewModel
     public bool HasRevenueInChart { get; private set; }
 
     public string RunwayNote =>
-        "게임 매출은 출시 직후가 정점이라 평균보다 '최근 12개월 중 가장 낮은 달'로 계산합니다. " +
-        "외주비는 최근 6개월 발주액 평균(취소 제외)입니다.";
+        L.T("게임 매출은 출시 직후가 정점이라 평균보다 '최근 12개월 중 가장 낮은 달'로 계산합니다. 외주비는 최근 6개월 발주액 평균(취소 제외)입니다.");
 
     // ── 현금 ───────────────────────────────────────────────────────
 
@@ -140,6 +170,21 @@ public sealed class FinanceViewModel : PageViewModel
 
     public string NewRevenueNote { get => _newRevenueNote; set => SetProperty(ref _newRevenueNote, value); }
 
+    /// <summary>매출이 어느 프로젝트(게임)에서 나왔는지. 프로젝트 화면의 매출·손익에 더해집니다.</summary>
+    public ObservableCollection<Option<Guid?>> RevenueProjectOptions { get; } = new();
+
+    public Option<Guid?>? NewRevenueProject
+    {
+        get => _newRevenueProject;
+        set
+        {
+            if (value is not null)
+            {
+                SetProperty(ref _newRevenueProject, value);
+            }
+        }
+    }
+
     public string RevenueError { get => _revenueError; private set => SetProperty(ref _revenueError, value); }
 
     public RelayCommand AddRevenueCommand { get; }
@@ -166,7 +211,7 @@ public sealed class FinanceViewModel : PageViewModel
         }
     }
 
-    public string ExpenseHeader => _editingExpenseId is null ? "새 고정비" : "고정비 수정";
+    public string ExpenseHeader => _editingExpenseId is null ? L.T("새 고정비") : L.T("고정비 수정");
 
     public string ExpenseName { get => _expenseName; set => SetProperty(ref _expenseName, value); }
 
@@ -189,6 +234,23 @@ public sealed class FinanceViewModel : PageViewModel
 
     public string ExpenseNote { get => _expenseNote; set => SetProperty(ref _expenseNote, value); }
 
+    public ObservableCollection<Option<Guid?>> ExpenseProjectOptions { get; } = new();
+
+    /// <summary>처음 낸 날. 비워 두면 처음부터 낸 것으로 봅니다(프로젝트 누적 비용 계산에 씀).</summary>
+    public DateTime? ExpenseStartDate { get => _expenseStartDate; set => SetProperty(ref _expenseStartDate, value); }
+
+    public Option<Guid?>? SelectedExpenseProject
+    {
+        get => _expenseProject;
+        set
+        {
+            if (value is not null)
+            {
+                SetProperty(ref _expenseProject, value);
+            }
+        }
+    }
+
     public string ExpenseError { get => _expenseError; private set => SetProperty(ref _expenseError, value); }
 
     public RelayCommand NewExpenseCommand { get; }
@@ -208,31 +270,33 @@ public sealed class FinanceViewModel : PageViewModel
         }
 
         var summary = FinanceAnalyzer.Summarize(data, today);
+        NewRevenueProject = Pickers.Replace(RevenueProjectOptions, Pickers.Projects(data, keep: _newRevenueProject?.Value), _newRevenueProject?.Value);
+        SelectedExpenseProject = Pickers.Replace(ExpenseProjectOptions, Pickers.Projects(data, keep: _expenseProject?.Value), _expenseProject?.Value);
 
         Tiles.Clear();
-        Tiles.Add(new KpiTile("현금 잔고", Fmt.Money(summary.Cash), summary.CashDate is { } d ? $"{Fmt.Date(d)} 기록" : "아래에서 입력"));
+        Tiles.Add(new KpiTile(L.T("현금 잔고"), Fmt.Money(summary.Cash), summary.CashDate is { } d ? L.F("{0} 기록", Fmt.Date(d)) : L.T("아래에서 입력")));
         Tiles.Add(new KpiTile(
-            "월 소진액",
+            L.T("월 소진액"),
             Fmt.Money(summary.MonthlyBurn),
-            $"인건비 {Fmt.Money(summary.MonthlyStaffCost)} + 고정비 {Fmt.Money(summary.MonthlyFixedExpenses)} + 외주 평균 {Fmt.Money(summary.AverageMonthlyOutsourcing)}"));
+            L.F("인건비 {0} + 고정비 {1} + 외주 평균 {2}", Fmt.Money(summary.MonthlyStaffCost), Fmt.Money(summary.MonthlyFixedExpenses), Fmt.Money(summary.AverageMonthlyOutsourcing))));
         var noBurn = summary.MonthlyBurn <= 0;
         Tiles.Add(new KpiTile(
-            "런웨이 (매출 0 가정)",
+            L.T("런웨이 (매출 0 가정)"),
             summary.Cash is null || noBurn ? "—" : Fmt.Months(summary.RunwayMonthsNoRevenue),
-            noBurn ? DashboardViewModel.NoBurnCaption : $"채용 기준 {settings.MinRunwayMonths}개월",
+            noBurn ? DashboardViewModel.NoBurnCaption : L.F("채용 기준 {0}개월", settings.MinRunwayMonths),
             summary.Cash is null || noBurn ? Tone.Neutral
                 : summary.RunwayMonthsNoRevenue is null || summary.RunwayMonthsNoRevenue >= settings.MinRunwayMonths ? Tone.Good
                 : summary.RunwayMonthsNoRevenue < 6 ? Tone.Critical : Tone.Warning));
         Tiles.Add(new KpiTile(
-            "런웨이 (보수적 매출)",
+            L.T("런웨이 (보수적 매출)"),
             summary.Cash is null || noBurn ? "—" : Fmt.Months(summary.RunwayMonthsConservative),
             noBurn
                 ? DashboardViewModel.NoBurnCaption
                 : summary.RevenueMonthsConsidered == 0
-                    ? "매출 기록이 없어 매출 0으로 계산"
+                    ? L.T("매출 기록이 없어 매출 0으로 계산")
                     : summary.CoveredByRevenue
-                        ? $"최저 월매출 {Fmt.Money(summary.ConservativeMonthlyRevenue)}만으로도 소진액을 넘습니다"
-                        : $"최근 {summary.RevenueMonthsConsidered}개월 중 최저 월매출 {Fmt.Money(summary.ConservativeMonthlyRevenue)} 반영",
+                        ? L.F("최저 월매출 {0}만으로도 소진액을 넘습니다", Fmt.Money(summary.ConservativeMonthlyRevenue))
+                        : L.F("최근 {0}개월 중 최저 월매출 {1} 반영", summary.RevenueMonthsConsidered, Fmt.Money(summary.ConservativeMonthlyRevenue)),
             !noBurn && summary.CoveredByRevenue ? Tone.Good : Tone.Neutral));
 
         var lastComplete = YearMonth.From(today).AddMonths(-1);
@@ -241,12 +305,12 @@ public sealed class FinanceViewModel : PageViewModel
         foreach (var bar in BarItem.Build(
                      series,
                      m => summary.MonthlyBurn > 0 && m.Amount >= summary.MonthlyBurn,
-                     m => $"{m.Month.ToKorean()}: {Fmt.Money(m.Amount)}"))
+                     m => $"{m.Month.ToDisplay()}: {Fmt.Money(m.Amount)}"))
         {
             RevenueBars.Add(bar);
         }
 
-        RevenueChartCaption = $"최근 12개월 매출 · 월 소진액({Fmt.Money(summary.MonthlyBurn)}) 이상인 달은 강조";
+        RevenueChartCaption = L.F("최근 12개월 매출 · 월 소진액({0}) 이상인 달은 강조", Fmt.Money(summary.MonthlyBurn));
         HasRevenueInChart = series.Any(m => m.Amount > 0);
         OnPropertiesChanged(nameof(RevenueChartCaption), nameof(HasRevenueInChart));
 
@@ -277,13 +341,14 @@ public sealed class FinanceViewModel : PageViewModel
             RevenueRows.Clear();
             foreach (var r in data.Revenues.OrderByDescending(r => r.Period).ThenBy(r => r.Source, StringComparer.CurrentCulture))
             {
-                RevenueRows.Add(new RevenueRow(r));
+                RevenueRows.Add(new RevenueRow(r, r.ProjectId is null ? "" : Pickers.ProjectName(data, r.ProjectId)));
             }
 
+            var today = Session.Today;
             ExpenseRows.Clear();
-            foreach (var e in data.Expenses.OrderByDescending(e => e.Active).ThenByDescending(e => e.MonthlyAmount))
+            foreach (var e in data.Expenses.OrderByDescending(e => e.IsChargedOn(today)).ThenByDescending(e => e.MonthlyAmount))
             {
-                ExpenseRows.Add(new ExpenseRow(e));
+                ExpenseRows.Add(new ExpenseRow(e, e.ProjectId is null ? L.T("공통") : Pickers.ProjectName(data, e.ProjectId), today));
             }
 
             SelectedCash = null;
@@ -312,19 +377,19 @@ public sealed class FinanceViewModel : PageViewModel
         var date = InputParser.ToDateOnly(NewCashDate);
         if (date is null)
         {
-            CashError = "날짜를 입력하세요.";
+            CashError = L.T("날짜를 입력하세요.");
             return;
         }
 
         if (!InputParser.TryParseMoney(NewCashAmountText, out var amount))
         {
-            CashError = "잔고를 숫자로 입력하세요. 예: 185,000,000 또는 1억 8500만";
+            CashError = L.T("잔고를 숫자로 입력하세요. 예: 185,000,000 또는 1억 8500만");
             return;
         }
 
         CashError = "";
         Session.Data.CashSnapshots.Add(new CashSnapshot { Date = date.Value, Balance = amount, Note = NewCashNote.Trim() });
-        if (!CommitChange($"현금 잔고 기록: {Fmt.Money(amount)}"))
+        if (!CommitChange(L.F("현금 잔고 기록: {0}", Fmt.Money(amount))))
         {
             return;
         }
@@ -336,13 +401,13 @@ public sealed class FinanceViewModel : PageViewModel
 
     private void DeleteCash()
     {
-        if (_selectedCash is null || !Dialogs.Confirm($"{_selectedCash.DateText} 잔고 기록을 삭제할까요?", "현금 기록 삭제"))
+        if (_selectedCash is null || !Dialogs.Confirm(L.F("{0} 잔고 기록을 삭제할까요?", _selectedCash.DateText), L.T("현금 기록 삭제")))
         {
             return;
         }
 
         Session.Data.CashSnapshots.Remove(_selectedCash.Model);
-        if (!CommitChange("현금 잔고 기록 삭제"))
+        if (!CommitChange(L.T("현금 잔고 기록 삭제")))
         {
             return;
         }
@@ -354,13 +419,13 @@ public sealed class FinanceViewModel : PageViewModel
     {
         if (!YearMonth.TryParse(NewRevenueMonthText, out var month))
         {
-            RevenueError = "월을 2026-09 형식으로 입력하세요.";
+            RevenueError = L.T("월을 2026-09 형식으로 입력하세요.");
             return;
         }
 
         if (!InputParser.TryParseMoney(NewRevenueAmountText, out var amount))
         {
-            RevenueError = "매출을 숫자로 입력하세요. 플랫폼 수수료를 뺀 실제 입금액 기준을 권장합니다.";
+            RevenueError = L.T("매출을 숫자로 입력하세요. 플랫폼 수수료를 뺀 실제 입금액 기준을 권장합니다.");
             return;
         }
 
@@ -372,8 +437,9 @@ public sealed class FinanceViewModel : PageViewModel
             Amount = amount,
             Source = NewRevenueSource.Trim(),
             Note = NewRevenueNote.Trim(),
+            ProjectId = NewRevenueProject?.Value is { } projectId && Session.Data.FindProject(projectId) is not null ? projectId : null,
         });
-        if (!CommitChange($"매출 기록: {month} {Fmt.Money(amount)}"))
+        if (!CommitChange(L.F("매출 기록: {0} {1}", month, Fmt.Money(amount))))
         {
             return;
         }
@@ -386,13 +452,13 @@ public sealed class FinanceViewModel : PageViewModel
     private void DeleteRevenue()
     {
         if (_selectedRevenue is null
-            || !Dialogs.Confirm($"{_selectedRevenue.MonthText} {_selectedRevenue.Source} 매출 기록을 삭제할까요?", "매출 기록 삭제"))
+            || !Dialogs.Confirm(L.F("{0} {1} 매출 기록을 삭제할까요?", _selectedRevenue.MonthText, _selectedRevenue.Source), L.T("매출 기록 삭제")))
         {
             return;
         }
 
         Session.Data.Revenues.Remove(_selectedRevenue.Model);
-        if (!CommitChange("매출 기록 삭제"))
+        if (!CommitChange(L.T("매출 기록 삭제")))
         {
             return;
         }
@@ -408,6 +474,8 @@ public sealed class FinanceViewModel : PageViewModel
         ExpenseAmountText = expense is null ? "" : Fmt.MoneyInput(expense.MonthlyAmount);
         ExpenseActive = expense?.Active ?? true;
         ExpenseNote = expense?.Note ?? "";
+        SelectedExpenseProject = Pickers.Replace(ExpenseProjectOptions, Pickers.Projects(Session.Data, keep: expense?.ProjectId), expense?.ProjectId);
+        ExpenseStartDate = InputParser.ToDateTime(expense is null ? Session.Today : expense.StartDate);
         ExpenseError = "";
         OnPropertyChanged(nameof(ExpenseHeader));
         DeleteExpenseCommand.RaiseCanExecuteChanged();
@@ -425,32 +493,55 @@ public sealed class FinanceViewModel : PageViewModel
     {
         if (string.IsNullOrWhiteSpace(ExpenseName))
         {
-            ExpenseError = "항목 이름을 입력하세요.";
+            ExpenseError = L.T("항목 이름을 입력하세요.");
             return;
         }
 
         if (!InputParser.TryParseMoney(ExpenseAmountText, out var amount))
         {
-            ExpenseError = "월 금액을 숫자로 입력하세요.";
+            ExpenseError = L.T("월 금액을 숫자로 입력하세요.");
             return;
         }
 
         var data = Session.Data;
-        var target = _editingExpenseId is { } id ? data.Expenses.FirstOrDefault(e => e.Id == id) : null;
-        var isNew = target is null;
-        target ??= new RecurringExpense();
+        var today = Session.Today;
+        var existing = _editingExpenseId is { } id ? data.Expenses.FirstOrDefault(e => e.Id == id) : null;
+
+        // 멈췄던 고정비를 다시 켜면 예전 기록은 그대로 두고 오늘부터 새 기록으로(멈춘 동안의 비용이 잡히지 않게).
+        var resumed = ResumesAsNew(existing, ExpenseActive, today);
+        var target = resumed || existing is null ? new RecurringExpense() : existing;
+        var isNew = !ReferenceEquals(target, existing);
+        var start = InputParser.ToDateOnly(ExpenseStartDate);
+        if (resumed && (start is null || start <= existing!.EndDate))
+        {
+            start = today;
+        }
+
+        var end = RecurringEnd(target, ExpenseActive, today);
+        if (start is { } s && end is { } e && e < s)
+        {
+            ExpenseError = L.F("시작일이 끝난 날({0})보다 늦습니다.", Fmt.Date(e));
+            return;
+        }
+
+        target.StartDate = start;
+        target.EndDate = end;
         target.Name = ExpenseName.Trim();
         target.Category = SelectedExpenseCategory.Value;
         target.MonthlyAmount = amount;
         target.Active = ExpenseActive;
         target.Note = ExpenseNote.Trim();
+        target.ProjectId = SelectedExpenseProject?.Value is { } projectId && data.FindProject(projectId) is not null ? projectId : null;
         if (isNew)
         {
             data.Expenses.Add(target);
         }
 
         ExpenseError = "";
-        if (!CommitChange(isNew ? $"고정비 추가: {target.Name}" : $"고정비 수정: {target.Name}"))
+        var message = resumed
+            ? L.F("고정비 다시 사용: {0} (오늘부터 새 기록, 멈춘 동안은 비용에서 빠짐)", target.Name)
+            : isNew ? L.F("고정비 추가: {0}", target.Name) : L.F("고정비 수정: {0}", target.Name);
+        if (!CommitChange(message))
         {
             return;
         }
@@ -459,16 +550,32 @@ public sealed class FinanceViewModel : PageViewModel
         Refresh();
     }
 
+    /// <summary>
+    /// 저장할 끝나는 날: '사용 중'을 끄면 오늘(이미 지난 끝나는 날이 있으면 그날)로 남겨 지난 달 비용 계산이 그대로 남게 하고,
+    /// 다시 켜면 지웁니다(오늘 전에 멈췄던 것을 다시 켜는 경우는 <see cref="ResumesAsNew"/>로 새 기록을 만듦). 그대로면 바꾸지 않습니다.
+    /// </summary>
+    public static DateOnly? RecurringEnd(RecurringExpense target, bool active, DateOnly today) =>
+        target.Active && !active ? (target.EndDate is { } end && end <= today ? end : today)
+        : !target.Active && active ? null
+        : target.EndDate;
+
+    /// <summary>
+    /// 멈췄던(끝난 날이 오늘 전인) 매달 비용을 다시 켜는지. 그러면 예전 기록은 그대로 두고 오늘부터 새 기록으로 시작합니다.
+    /// 같은 날 껐다 켠 것이면 그냥 끝나는 날만 지웁니다.
+    /// </summary>
+    public static bool ResumesAsNew(RecurringExpense? existing, bool active, DateOnly today) =>
+        existing is { Active: false, EndDate: { } end } && active && end < today;
+
     private void DeleteExpense()
     {
         var target = _editingExpenseId is { } id ? Session.Data.Expenses.FirstOrDefault(e => e.Id == id) : null;
-        if (target is null || !Dialogs.Confirm($"'{target.Name}' 고정비를 삭제할까요? 잠시 멈춘 것이라면 '사용 중'을 끄세요.", "고정비 삭제"))
+        if (target is null || !Dialogs.Confirm(L.F("'{0}' 고정비를 삭제할까요? 잠시 멈춘 것이라면 '사용 중'을 끄세요.", target.Name), L.T("고정비 삭제")))
         {
             return;
         }
 
         Session.Data.Expenses.Remove(target);
-        if (!CommitChange($"고정비 삭제: {target.Name}"))
+        if (!CommitChange(L.F("고정비 삭제: {0}", target.Name)))
         {
             return;
         }

@@ -1,6 +1,7 @@
 <UserControl x:Class="StudioOps.App.Views.ComplianceView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StudioOps.App.Infrastructure"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:StudioOps.ViewModels;assembly=StudioOps.ViewModels"
@@ -16,7 +17,7 @@
 
         <DockPanel Margin="0,0,0,18">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="표시 기간" Style="{StaticResource Text.Label}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="{l:T '표시 기간'}" Style="{StaticResource Text.Label}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <ComboBox ItemsSource="{Binding WindowOptions}" DisplayMemberPath="Label" Width="110"
                           SelectedItem="{Binding Window, Mode=TwoWay}"/>
             </StackPanel>
@@ -39,7 +40,7 @@
                     <Border DockPanel.Dock="Top" Style="{StaticResource Callout}" Margin="0,0,0,12">
                         <TextBlock Text="{Binding Disclaimer}" Style="{StaticResource Text.Caption}"/>
                     </Border>
-                    <TextBlock DockPanel.Dock="Top" Text="이 기간에 다가오는 일정이 없습니다." Style="{StaticResource Text.Caption}"
+                    <TextBlock DockPanel.Dock="Top" Text="{l:T '이 기간에 다가오는 일정이 없습니다.'}" Style="{StaticResource Text.Caption}"
                                Visibility="{Binding HasItems, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Items}">
@@ -67,7 +68,7 @@
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" Margin="0,4,0,0"/>
                                             </StackPanel>
-                                            <Button Grid.Column="2" Content="완료" Style="{StaticResource Button.Small}" Margin="0"
+                                            <Button Grid.Column="2" Content="{l:T '완료'}" Style="{StaticResource Button.Small}" Margin="0"
                                                     VerticalAlignment="Center"
                                                     Visibility="{Binding IsReminder, Converter={StaticResource BoolToVisibility}}"
                                                     Command="{Binding DataContext.CompleteItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -97,30 +98,30 @@
             <Border Grid.Column="2" Style="{StaticResource Card}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top">
-                        <TextBlock Text="내 할 일 · 메모" Style="{StaticResource Text.Section}"/>
+                        <TextBlock Text="{l:T '내 할 일 · 메모'}" Style="{StaticResource Text.Section}"/>
                         <StackPanel Style="{StaticResource Field}">
-                            <TextBlock Text="할 일" Style="{StaticResource Text.Label}"/>
+                            <TextBlock Text="{l:T '메모§할 일'}" Style="{StaticResource Text.Label}"/>
                             <TextBox Text="{Binding NewReminderTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Field}">
-                            <TextBlock Text="날짜" Style="{StaticResource Text.Label}"/>
+                            <TextBlock Text="{l:T '날짜'}" Style="{StaticResource Text.Label}"/>
                             <DatePicker SelectedDate="{Binding NewReminderDate, Mode=TwoWay}"/>
                         </StackPanel>
                         <StackPanel Style="{StaticResource Field}">
-                            <TextBlock Text="메모 (선택)" Style="{StaticResource Text.Label}"/>
+                            <TextBlock Text="{l:T '메모 (선택)'}" Style="{StaticResource Text.Label}"/>
                             <TextBox Text="{Binding NewReminderNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
-                        <Button Content="추가" Style="{StaticResource Button.Primary}" Command="{Binding AddReminderCommand}"
+                        <Button Content="{l:T '추가'}" Style="{StaticResource Button.Primary}" Command="{Binding AddReminderCommand}"
                                 HorizontalAlignment="Left"/>
                         <TextBlock Text="{Binding ReminderError}" Style="{StaticResource Text.Error}"
                                    Visibility="{Binding ReminderError, Converter={StaticResource TextToVisibility}}"/>
                     </StackPanel>
-                    <Button DockPanel.Dock="Bottom" Content="선택 메모 삭제" Style="{StaticResource Button.Danger}"
+                    <Button DockPanel.Dock="Bottom" Content="{l:T '선택 메모 삭제'}" Style="{StaticResource Button.Danger}"
                             Command="{Binding DeleteReminderCommand}" HorizontalAlignment="Left" Margin="0,10,0,0"/>
                     <Grid Margin="0,16,0,0">
                         <DataGrid x:Name="ReminderGrid" ItemsSource="{Binding Reminders}" SelectedItem="{Binding SelectedReminder, Mode=TwoWay}">
                             <DataGrid.Columns>
-                                <DataGridTemplateColumn Header="완료" Width="52">
+                                <DataGridTemplateColumn Header="{l:T '완료'}" Width="52">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate DataType="{x:Type vm:ReminderRow}">
                                             <CheckBox IsChecked="{Binding IsDone, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -128,11 +129,11 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="날짜" Binding="{Binding DateText, Mode=OneWay}" Width="126"/>
-                                <DataGridTextColumn Header="할 일" Binding="{Binding Title, Mode=OneWay}" ElementStyle="{StaticResource Cell.Text}" Width="*"/>
+                                <DataGridTextColumn Header="{l:T '날짜'}" Binding="{Binding DateText, Mode=OneWay}" Width="126" MinWidth="126"/>
+                                <DataGridTextColumn Header="{l:T '메모§할 일'}" Binding="{Binding Title, Mode=OneWay}" ElementStyle="{StaticResource Cell.Text}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
-                        <TextBlock Text="직접 챙길 일을 위에서 추가하세요." Style="{StaticResource Text.EmptyHint}"
+                        <TextBlock Text="{l:T '직접 챙길 일을 위에서 추가하세요.'}" Style="{StaticResource Text.EmptyHint}"
                                    Visibility="{Binding HasItems, ElementName=ReminderGrid, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
                     </Grid>
                 </DockPanel>

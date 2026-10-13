@@ -92,26 +92,26 @@ public static class HeadcountCalculator
     {
         if (operatingDays == 0)
         {
-            return $"산정기간 {start:yyyy-MM-dd} ~ {end:yyyy-MM-dd}에 가동일이 없어 계산할 수 없습니다. " +
-                   "영업 요일·휴무일 설정이나 사업 개시일을 확인하세요.";
+            return L.F("산정기간 {0:yyyy-MM-dd} ~ {1:yyyy-MM-dd}에 가동일이 없어 계산할 수 없습니다. ", start, end) +
+                   L.T("영업 요일·휴무일 설정이나 사업 개시일을 확인하세요.");
         }
 
         var lines = new List<string>
         {
-            $"산정기간 {start:yyyy-MM-dd} ~ {end:yyyy-MM-dd}, 가동일 {operatingDays}일",
-            $"연인원 {personDays}명 ÷ 가동일 {operatingDays}일 = 평균 {average:0.##}명",
-            $"{threshold}명 미만이었던 날 {below}일 / {operatingDays}일 " +
-            (below * 2 < operatingDays ? "(절반 미만)" : "(절반 이상)"),
+            L.F("산정기간 {0:yyyy-MM-dd} ~ {1:yyyy-MM-dd}, 가동일 {2}일", start, end, operatingDays),
+            L.F("연인원 {0}명 ÷ 가동일 {1}일 = 평균 {2:0.##}명", personDays, operatingDays, average),
+            L.F("{0}명 미만이었던 날 {1}일 / {2}일 ", threshold, below, operatingDays) +
+            (below * 2 < operatingDays ? L.T("(절반 미만)") : L.T("(절반 이상)")),
         };
 
         if (averageMeets != covered)
         {
             lines.Add(covered
-                ? $"평균은 {threshold}명 미만이지만, 미달한 날이 가동일의 절반 미만이라 {threshold}인 이상으로 봅니다 (시행령 제7조의2 ②)."
-                : $"평균은 {threshold}명 이상이지만, 미달한 날이 가동일의 절반 이상이라 {threshold}인 미만으로 봅니다 (시행령 제7조의2 ②).");
+                ? L.F("평균은 {0}명 미만이지만, 미달한 날이 가동일의 절반 미만이라 {1}인 이상으로 봅니다 (시행령 제7조의2 ②).", threshold, threshold)
+                : L.F("평균은 {0}명 이상이지만, 미달한 날이 가동일의 절반 이상이라 {1}인 미만으로 봅니다 (시행령 제7조의2 ②).", threshold, threshold));
         }
 
-        lines.Add(covered ? $"→ {threshold}인 이상 사업장" : $"→ {threshold}인 미만 사업장");
+        lines.Add(covered ? L.F("→ {0}인 이상 사업장", threshold) : L.F("→ {0}인 미만 사업장", threshold));
         return string.Join(Environment.NewLine, lines);
     }
 }

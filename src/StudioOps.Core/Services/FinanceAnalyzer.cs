@@ -39,6 +39,10 @@ public static class FinanceAnalyzer
     public static decimal FixedMonthlyExpenses(IEnumerable<RecurringExpense> expenses) =>
         expenses.Where(e => e.Active).Sum(e => e.MonthlyAmount);
 
+    /// <summary>그날 내는 중인 고정비 합계(사용 중이고, 시작일·끝난 날이 있으면 그 안).</summary>
+    public static decimal FixedMonthlyExpenses(IEnumerable<RecurringExpense> expenses, DateOnly asOf) =>
+        expenses.Where(e => e.IsChargedOn(asOf)).Sum(e => e.MonthlyAmount);
+
     /// <summary>월별 매출 합계(기록이 없는 달은 0).</summary>
     public static IReadOnlyList<MonthAmount> MonthlyRevenue(IEnumerable<RevenueRecord> records, YearMonth from, YearMonth to)
     {
@@ -82,7 +86,7 @@ public static class FinanceAnalyzer
             : Math.Round(outsourcingSeries.Sum(x => x.Amount) / outsourcingMonths, 0);
 
         var staff = StaffMonthlyCost(data.Employees, asOf, settings);
-        var fixedCost = FixedMonthlyExpenses(data.Expenses);
+        var fixedCost = FixedMonthlyExpenses(data.Expenses, asOf);
         var burn = staff + fixedCost + averageOutsourcing;
 
         // 보수적 매출: 최근 12개월(첫 매출 달 이후) 중 가장 낮은 달.

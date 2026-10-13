@@ -1,6 +1,6 @@
 {
   "format": "StudioOps",
-  "schemaVersion": 1,
+  "schemaVersion": 4,
   "settings": {
     "companyName": "예시 스튜디오",
     "foundedDate": "2025-08-10",
@@ -270,6 +270,7 @@
       "probationEndDate": null,
       "contractEndDate": null,
       "monthlySalary": 3600000,
+      "teamId": "86bcbc22-08eb-73a4-bf4d-ad070ff30c59",
       "notes": ""
     },
     {
@@ -282,6 +283,7 @@
       "probationEndDate": null,
       "contractEndDate": null,
       "monthlySalary": 3800000,
+      "teamId": "ed9df1cd-16b3-73c3-23cb-b0421eaf6bde",
       "notes": ""
     },
     {
@@ -294,6 +296,20 @@
       "probationEndDate": "2026-11-09",
       "contractEndDate": null,
       "monthlySalary": 2600000,
+      "teamId": "86bcbc22-08eb-73a4-bf4d-ad070ff30c59",
+      "notes": ""
+    },
+    {
+      "id": "d7001a72-24ae-6935-191b-84f4ef602b83",
+      "name": "한모델",
+      "role": "3D 아티스트",
+      "type": "Regular",
+      "startDate": "2026-07-01",
+      "endDate": null,
+      "probationEndDate": null,
+      "contractEndDate": null,
+      "monthlySalary": 3000000,
+      "teamId": "ed9df1cd-16b3-73c3-23cb-b0421eaf6bde",
       "notes": ""
     }
   ],
@@ -368,6 +384,7 @@
         "vat": 0,
         "netPayable": 2320800
       },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
       "notes": ""
     },
     {
@@ -388,6 +405,7 @@
         "vat": 0,
         "netPayable": 2320800
       },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
       "notes": ""
     },
     {
@@ -408,6 +426,7 @@
         "vat": 0,
         "netPayable": 2320800
       },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
       "notes": ""
     },
     {
@@ -428,6 +447,7 @@
         "vat": 0,
         "netPayable": 2320800
       },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
       "notes": ""
     },
     {
@@ -448,6 +468,7 @@
         "vat": 0,
         "netPayable": 2320800
       },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
       "notes": ""
     },
     {
@@ -468,6 +489,7 @@
         "vat": 0,
         "netPayable": 2320800
       },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
       "notes": ""
     },
     {
@@ -481,6 +503,7 @@
       "acceptedDate": null,
       "paidDate": null,
       "payment": null,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
       "notes": ""
     },
     {
@@ -494,6 +517,7 @@
       "acceptedDate": "2026-09-22",
       "paidDate": null,
       "payment": null,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
       "notes": ""
     }
   ],
@@ -512,6 +536,7 @@
       "month": 1,
       "amount": 41000000,
       "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
       "note": ""
     },
     {
@@ -520,6 +545,7 @@
       "month": 2,
       "amount": 17500000,
       "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
       "note": ""
     },
     {
@@ -528,6 +554,7 @@
       "month": 3,
       "amount": 9800000,
       "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
       "note": ""
     },
     {
@@ -536,6 +563,7 @@
       "month": 4,
       "amount": 7200000,
       "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
       "note": ""
     },
     {
@@ -544,6 +572,7 @@
       "month": 5,
       "amount": 9900000,
       "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
       "note": ""
     },
     {
@@ -552,6 +581,7 @@
       "month": 6,
       "amount": 5600000,
       "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
       "note": ""
     },
     {
@@ -560,6 +590,7 @@
       "month": 7,
       "amount": 4900000,
       "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
       "note": ""
     },
     {
@@ -568,6 +599,7 @@
       "month": 8,
       "amount": 6300000,
       "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
       "note": ""
     },
     {
@@ -576,6 +608,7 @@
       "month": 9,
       "amount": 4400000,
       "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
       "note": ""
     }
   ],
@@ -586,6 +619,9 @@
       "category": "Rent",
       "monthlyAmount": 1200000,
       "active": true,
+      "projectId": null,
+      "startDate": "2025-09-01",
+      "endDate": null,
       "note": ""
     },
     {
@@ -594,6 +630,9 @@
       "category": "AiAndCloud",
       "monthlyAmount": 450000,
       "active": true,
+      "projectId": null,
+      "startDate": "2025-08-10",
+      "endDate": null,
       "note": ""
     },
     {
@@ -602,6 +641,9 @@
       "category": "Software",
       "monthlyAmount": 300000,
       "active": true,
+      "projectId": null,
+      "startDate": "2025-08-10",
+      "endDate": null,
       "note": ""
     },
     {
@@ -610,7 +652,54 @@
       "category": "Tax",
       "monthlyAmount": 150000,
       "active": true,
+      "projectId": null,
+      "startDate": "2025-08-10",
+      "endDate": null,
       "note": ""
+    },
+    {
+      "id": "0264bc28-1d8b-c3f8-d05e-4e8e507c0124",
+      "name": "AWS (랭킹·클라우드 세이브)",
+      "category": "Server",
+      "monthlyAmount": 180000,
+      "active": true,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "startDate": "2026-01-15",
+      "endDate": null,
+      "note": "출시일부터"
+    },
+    {
+      "id": "5eb95b42-6a8f-5366-d171-67887d7db6d6",
+      "name": "고객 문의·커뮤니티 도구",
+      "category": "LiveOps",
+      "monthlyAmount": 55000,
+      "active": true,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "startDate": "2026-01-15",
+      "endDate": null,
+      "note": ""
+    },
+    {
+      "id": "bba6ac6b-4dcf-939f-eaed-c279266431fc",
+      "name": "소스 저장소·빌드 클라우드",
+      "category": "Software",
+      "monthlyAmount": 120000,
+      "active": true,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "startDate": "2026-03-02",
+      "endDate": null,
+      "note": ""
+    },
+    {
+      "id": "82a57a65-71a7-2b77-45a8-7dc9ece4b2b7",
+      "name": "Unity Pro 1석",
+      "category": "Engine",
+      "monthlyAmount": 260000,
+      "active": false,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "startDate": "2025-09-01",
+      "endDate": "2026-01-31",
+      "note": "연 $2,310 · 출시 후 Personal로 전환"
     }
   ],
   "reminders": [
@@ -620,6 +709,582 @@
       "date": "2026-10-22",
       "done": false,
       "note": "데모 빌드·트레일러 준비"
+    }
+  ],
+  "projects": [
+    {
+      "id": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "name": "별빛 정원",
+      "stage": "Live",
+      "startDate": "2025-08-10",
+      "launchDate": "2026-01-15",
+      "engine": "Unity",
+      "platforms": "Steam (PC)",
+      "monthlyBudget": 2000000,
+      "note": "첫 작품. 출시 후 월 1회 패치"
+    },
+    {
+      "id": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "name": "던전 크래프트",
+      "stage": "Development",
+      "startDate": "2026-03-02",
+      "launchDate": "2027-05-20",
+      "engine": "Unreal",
+      "platforms": "Steam (PC), 콘솔 검토",
+      "monthlyBudget": 15000000,
+      "note": "차기작. 2026년 10월 넥스트 페스트 데모"
+    },
+    {
+      "id": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "name": "우주 농장 (프로토타입)",
+      "stage": "Planning",
+      "startDate": "2026-09-21",
+      "launchDate": null,
+      "engine": "Godot",
+      "platforms": "모바일",
+      "monthlyBudget": 1200000,
+      "note": "3개월 안에 계속할지 결정"
+    }
+  ],
+  "teams": [
+    {
+      "id": "86bcbc22-08eb-73a4-bf4d-ad070ff30c59",
+      "name": "개발팀",
+      "leadId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "note": "클라이언트·게임플레이 프로그래밍"
+    },
+    {
+      "id": "ed9df1cd-16b3-73c3-23cb-b0421eaf6bde",
+      "name": "아트팀",
+      "leadId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "note": "원화·3D·UI"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "62926884-da48-9ed3-5978-7b45ea434052",
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "percent": 100,
+      "startDate": null,
+      "endDate": "2026-03-31"
+    },
+    {
+      "id": "e152c642-6149-1b72-f5f7-b6055dcbcc0d",
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "percent": 30,
+      "startDate": "2026-04-01",
+      "endDate": null
+    },
+    {
+      "id": "18b545f2-1364-6550-cfdf-0efc6c205f9a",
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "percent": 70,
+      "startDate": "2026-04-01",
+      "endDate": null
+    },
+    {
+      "id": "4a197484-6cae-c268-61f1-2695b357235b",
+      "employeeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "percent": 70,
+      "startDate": null,
+      "endDate": null
+    },
+    {
+      "id": "f90084d7-396f-e376-49d7-abea53dfab83",
+      "employeeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "projectId": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "percent": 20,
+      "startDate": "2026-09-21",
+      "endDate": null
+    },
+    {
+      "id": "512d161b-6328-f870-5bf2-3b9dfe10257a",
+      "employeeId": "be19e302-fce4-4859-bca9-021c19df37b9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "percent": 100,
+      "startDate": null,
+      "endDate": null
+    },
+    {
+      "id": "561c073e-d4de-8058-cd2b-c5f92b8c71e8",
+      "employeeId": "d7001a72-24ae-6935-191b-84f4ef602b83",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "percent": 100,
+      "startDate": null,
+      "endDate": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "aaaed6bc-b2d8-a53c-be38-bd1558c81489",
+      "title": "던전 생성기 리팩터링",
+      "assigneeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "InProgress",
+      "dueDate": "2026-10-16",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "098d784d-f9ce-afda-230f-6d2ef6790303",
+      "title": "별빛 정원 1.3 패치 빌드",
+      "assigneeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "status": "Todo",
+      "dueDate": "2026-10-13",
+      "doneDate": null,
+      "note": "랭킹 버그 수정 포함"
+    },
+    {
+      "id": "f355d6ec-f881-8e73-3d0c-2aef6045881c",
+      "title": "데모 빌드 안정화 (크래시 0건)",
+      "assigneeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Todo",
+      "dueDate": "2026-10-21",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "a6cf9668-c53a-95f6-ad31-6c9da488bcf6",
+      "title": "언리얼 5.6 업그레이드",
+      "assigneeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Done",
+      "dueDate": "2026-09-30",
+      "doneDate": "2026-09-29",
+      "note": ""
+    },
+    {
+      "id": "046d8a1c-a2f0-1128-4a76-eb9dc552e5ba",
+      "title": "보스 패턴 AI 3종",
+      "assigneeId": "be19e302-fce4-4859-bca9-021c19df37b9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "InProgress",
+      "dueDate": "2026-10-24",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "eef7157f-c8a3-b868-1781-da1083bec4fc",
+      "title": "전투 튜토리얼 스크립트",
+      "assigneeId": "be19e302-fce4-4859-bca9-021c19df37b9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Todo",
+      "dueDate": "2026-10-08",
+      "doneDate": null,
+      "note": "기획 확정 대기"
+    },
+    {
+      "id": "e820d56e-478c-8ccd-f583-1d58333a53f1",
+      "title": "입력 키 재설정 화면",
+      "assigneeId": "be19e302-fce4-4859-bca9-021c19df37b9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Todo",
+      "dueDate": "2026-11-06",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "979b4de6-0217-46ac-22e3-0d10d6526a9a",
+      "title": "데모용 키 아트",
+      "assigneeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "InProgress",
+      "dueDate": "2026-10-15",
+      "doneDate": null,
+      "note": "스팀 페이지에도 사용"
+    },
+    {
+      "id": "9a9164bd-36fa-6796-9023-e79b67df3365",
+      "title": "우주 농장 아트 방향 무드보드",
+      "assigneeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "projectId": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "status": "Todo",
+      "dueDate": "2026-10-28",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "349900c5-72f3-be40-ced4-f8929d107304",
+      "title": "별빛 정원 스팀 캡슐 이미지 교체",
+      "assigneeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "status": "OnHold",
+      "dueDate": null,
+      "doneDate": null,
+      "note": "가을 할인 일정 확정 후"
+    },
+    {
+      "id": "abdf328a-d470-534b-8d51-992b4a592647",
+      "title": "보스 몬스터 모델링·리깅",
+      "assigneeId": "d7001a72-24ae-6935-191b-84f4ef602b83",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "InProgress",
+      "dueDate": "2026-10-20",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "6a2cd2da-a2e0-4294-0cc3-304e4194d75f",
+      "title": "던전 소품 모듈 세트",
+      "assigneeId": "d7001a72-24ae-6935-191b-84f4ef602b83",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Todo",
+      "dueDate": "2026-11-02",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "f10f5ded-2d89-e840-6125-f847586674c8",
+      "title": "캐릭터 LOD 정리",
+      "assigneeId": "d7001a72-24ae-6935-191b-84f4ef602b83",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Done",
+      "dueDate": "2026-10-02",
+      "doneDate": "2026-10-01",
+      "note": ""
+    },
+    {
+      "id": "67cab69e-bc0f-478c-0913-fb31f4c9319b",
+      "title": "넥스트 페스트 트레일러 편집",
+      "assigneeId": null,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Todo",
+      "dueDate": "2026-10-19",
+      "doneDate": null,
+      "note": "외주로 맡길지 결정"
+    }
+  ],
+  "spendings": [
+    {
+      "id": "c9583c0e-3285-6dca-d101-ff69f1c40928",
+      "date": "2025-09-05",
+      "title": "UI 에셋 팩 (Unity 에셋 스토어)",
+      "category": "Assets",
+      "amount": 89000,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "8e2148bd-ee73-4390-e6a3-6428381a4369",
+      "date": "2025-11-20",
+      "title": "Steam Direct 등록비",
+      "category": "Platform",
+      "amount": 135000,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": "$100 · 매출 $1,000 넘으면 돌려받음"
+    },
+    {
+      "id": "560fa339-a320-7eb8-553c-315a8c400bb7",
+      "date": "2025-12-10",
+      "title": "출시 트레일러 제작",
+      "category": "Marketing",
+      "amount": 1500000,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "6556a36c-a699-64ef-42da-56c5ca7303a5",
+      "date": "2026-01-10",
+      "title": "출시 SNS 광고",
+      "category": "Marketing",
+      "amount": 800000,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "e18dbac2-0d94-8e45-7d23-2988c8111fa0",
+      "date": "2026-03-03",
+      "title": "상표 출원 (스튜디오 이름)",
+      "category": "Legal",
+      "amount": 560000,
+      "projectId": null,
+      "note": ""
+    },
+    {
+      "id": "7f3f8b24-1f2b-883b-9680-2124ce5122e9",
+      "date": "2026-05-12",
+      "title": "환경 에셋 팩 (Fab)",
+      "category": "Assets",
+      "amount": 450000,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "note": ""
+    },
+    {
+      "id": "8d4264ff-01cf-baff-a9fb-d2b7b5c8b82d",
+      "date": "2026-06-02",
+      "title": "효과음 라이브러리",
+      "category": "Assets",
+      "amount": 320000,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "note": ""
+    },
+    {
+      "id": "2c5a29f0-c6fd-9428-5a19-152f7ea888a6",
+      "date": "2026-09-15",
+      "title": "모션캡처 데이터",
+      "category": "Assets",
+      "amount": 1200000,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "note": ""
+    },
+    {
+      "id": "6dd2718b-1d62-71df-7490-bcc0753a7a66",
+      "date": "2026-09-28",
+      "title": "Steam Direct 등록비 (던전 크래프트)",
+      "category": "Platform",
+      "amount": 135000,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "note": ""
+    }
+  ],
+  "fundingSources": [
+    {
+      "id": "e1f57d1e-b3d2-34ad-33a5-e95adaa4d3b8",
+      "name": "대표 출자금",
+      "kind": "OwnCapital",
+      "amount": 50000000,
+      "receivedDate": "2025-08-10",
+      "useBy": null,
+      "note": "법인 설립 자본금"
+    },
+    {
+      "id": "be53d98c-e839-cbf7-f413-65d7c2103206",
+      "name": "시드 투자",
+      "kind": "Investment",
+      "amount": 200000000,
+      "receivedDate": "2025-12-01",
+      "useBy": null,
+      "note": "엔젤·초기 투자사 공동"
+    },
+    {
+      "id": "0b49ec87-f8fd-ca60-e495-07c56744e2be",
+      "name": "게임 제작 지원금",
+      "kind": "Grant",
+      "amount": 80000000,
+      "receivedDate": "2026-04-01",
+      "useBy": "2026-12-31",
+      "note": "협약 기간 안에 쓰고 정산 보고"
+    },
+    {
+      "id": "8be67437-61eb-b0f4-32d1-27d4038c3d97",
+      "name": "퍼블리셔 선급금",
+      "kind": "PublisherAdvance",
+      "amount": 100000000,
+      "receivedDate": "2026-12-15",
+      "useBy": null,
+      "note": "던전 크래프트 퍼블리싱 계약 서명 뒤 들어올 예정"
+    }
+  ],
+  "capitalAllocations": [
+    {
+      "id": "0db89f97-6c2c-5434-bd8c-ec99a1365c11",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "date": "2025-08-10",
+      "amount": 40000000,
+      "sourceId": "e1f57d1e-b3d2-34ad-33a5-e95adaa4d3b8",
+      "note": "초기 개발비"
+    },
+    {
+      "id": "2b75c2a5-a991-01ec-fc29-66921fa31f4c",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "date": "2025-12-01",
+      "amount": 20000000,
+      "sourceId": "be53d98c-e839-cbf7-f413-65d7c2103206",
+      "note": "출시·마케팅"
+    },
+    {
+      "id": "0b2aa81d-ed05-0ee6-59a7-7f8c456016e0",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "date": "2026-03-02",
+      "amount": 120000000,
+      "sourceId": "be53d98c-e839-cbf7-f413-65d7c2103206",
+      "note": "1차 개발비"
+    },
+    {
+      "id": "4511c8a6-8396-3ca0-68af-cab32afd81ad",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "date": "2026-04-15",
+      "amount": 60000000,
+      "sourceId": "0b49ec87-f8fd-ca60-e495-07c56744e2be",
+      "note": "지원사업 협약분"
+    },
+    {
+      "id": "0131fdb3-4243-76cb-e8a8-cd26df4f0a09",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "date": "2026-09-21",
+      "amount": -10000000,
+      "sourceId": "be53d98c-e839-cbf7-f413-65d7c2103206",
+      "note": "우주 농장 프로토타입으로 옮김"
+    },
+    {
+      "id": "22344625-ac24-88e7-d91f-36123162b66f",
+      "projectId": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "date": "2026-09-21",
+      "amount": 10000000,
+      "sourceId": "be53d98c-e839-cbf7-f413-65d7c2103206",
+      "note": "프로토타입 3개월"
+    },
+    {
+      "id": "4023be9f-7cac-b70f-00c9-10394d18e1ad",
+      "projectId": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "date": "2026-10-05",
+      "amount": 5000000,
+      "sourceId": null,
+      "note": "테스트 기기·콘셉트 원화"
+    }
+  ],
+  "contractorAssignments": [
+    {
+      "id": "5c14ce15-0def-f8d4-1879-6acb57ed72b3",
+      "contractorId": "5ab83194-923a-4f94-b2c1-619248d00e21",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "role": "캐릭터 애니메이션"
+    },
+    {
+      "id": "5b05c0ce-0e73-1201-ff31-59e70c4338c8",
+      "contractorId": "04666a2e-9189-4158-a48d-b14349a49945",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "role": "보스전 BGM·효과음"
+    },
+    {
+      "id": "141fb9dd-952e-376f-8112-fb6d18b74609",
+      "contractorId": "3851bdef-75e3-4795-99cd-56c48be626a6",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "role": "인벤토리 UI 리디자인"
+    }
+  ],
+  "gear": [
+    {
+      "id": "0bf1492a-8fbf-2c11-78e6-d08aab70e71d",
+      "name": "개발용 PC (RTX 4070)",
+      "kind": "Computer",
+      "quantity": 5,
+      "acquiredDate": "2025-08-20",
+      "renewalDate": null,
+      "note": ""
+    },
+    {
+      "id": "e9f4c16e-96b6-98ef-fdc3-292fcf08b70c",
+      "name": "27인치 모니터",
+      "kind": "Peripheral",
+      "quantity": 8,
+      "acquiredDate": "2025-08-20",
+      "renewalDate": null,
+      "note": ""
+    },
+    {
+      "id": "8992e241-af66-5e79-6b42-443633eed6c1",
+      "name": "PS5 개발 키트",
+      "kind": "DevKit",
+      "quantity": 1,
+      "acquiredDate": "2026-05-11",
+      "renewalDate": "2027-05-31",
+      "note": "대여 장비 · 반납일까지"
+    },
+    {
+      "id": "7b9937d0-418a-98cb-d2be-fbf87eac5a5a",
+      "name": "테스트용 안드로이드 폰",
+      "kind": "TestDevice",
+      "quantity": 3,
+      "acquiredDate": "2025-10-02",
+      "renewalDate": null,
+      "note": "저사양·중간·고사양 각 1대"
+    },
+    {
+      "id": "42665aea-83f7-8bc0-74ce-f80ddd6b057d",
+      "name": "Unity Pro 좌석",
+      "kind": "SoftwareSeat",
+      "quantity": 2,
+      "acquiredDate": "2025-10-22",
+      "renewalDate": "2026-10-22",
+      "note": "연간 구독"
+    },
+    {
+      "id": "e6a9fdc6-0e62-8b17-8e17-d72018e4fdb9",
+      "name": "JetBrains Rider 좌석",
+      "kind": "SoftwareSeat",
+      "quantity": 3,
+      "acquiredDate": "2026-02-01",
+      "renewalDate": "2027-02-01",
+      "note": "연간 구독"
+    }
+  ],
+  "gearAllocations": [
+    {
+      "id": "7f79305d-f31c-b79b-f540-c82ef8f47d1a",
+      "gearId": "0bf1492a-8fbf-2c11-78e6-d08aab70e71d",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "quantity": 1,
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9"
+    },
+    {
+      "id": "475c926f-2c17-be94-9c79-6aa48626fffb",
+      "gearId": "0bf1492a-8fbf-2c11-78e6-d08aab70e71d",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 1,
+      "employeeId": "be19e302-fce4-4859-bca9-021c19df37b9"
+    },
+    {
+      "id": "8508a831-2022-18a2-2553-99f2d81ce579",
+      "gearId": "0bf1492a-8fbf-2c11-78e6-d08aab70e71d",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 1,
+      "employeeId": "d7001a72-24ae-6935-191b-84f4ef602b83"
+    },
+    {
+      "id": "119f85db-95ff-6f41-7019-7f6942871ae4",
+      "gearId": "0bf1492a-8fbf-2c11-78e6-d08aab70e71d",
+      "projectId": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "quantity": 1,
+      "employeeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975"
+    },
+    {
+      "id": "f6e0f77d-ed9e-53b4-9dbf-2a0a1a47ac39",
+      "gearId": "e9f4c16e-96b6-98ef-fdc3-292fcf08b70c",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 4,
+      "employeeId": null
+    },
+    {
+      "id": "e07dcdfe-c088-bc65-0683-64c893de0c4c",
+      "gearId": "8992e241-af66-5e79-6b42-443633eed6c1",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 1,
+      "employeeId": null
+    },
+    {
+      "id": "568509bd-d3d6-2513-594b-670b26884cc4",
+      "gearId": "7b9937d0-418a-98cb-d2be-fbf87eac5a5a",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "quantity": 2,
+      "employeeId": null
+    },
+    {
+      "id": "b7ea5498-ce02-b6ac-f645-9c92fba7db7b",
+      "gearId": "42665aea-83f7-8bc0-74ce-f80ddd6b057d",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "quantity": 1,
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9"
+    },
+    {
+      "id": "7a9e2d73-80a1-9ab7-a650-a9bbdcf2eaa4",
+      "gearId": "e6a9fdc6-0e62-8b17-8e17-d72018e4fdb9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 1,
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9"
+    },
+    {
+      "id": "084cbf9c-ed38-0482-c938-91396f1c9a95",
+      "gearId": "e6a9fdc6-0e62-8b17-8e17-d72018e4fdb9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 1,
+      "employeeId": "be19e302-fce4-4859-bca9-021c19df37b9"
     }
   ]
 }

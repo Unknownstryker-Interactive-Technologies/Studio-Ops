@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:l="clr-namespace:StudioOps.App.Infrastructure"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:vm="clr-namespace:StudioOps.ViewModels;assembly=StudioOps.ViewModels"
@@ -57,6 +58,15 @@
     <SolidColorBrush x:Key="Brush.Info" Color="#55C6F2"/>
     <SolidColorBrush x:Key="Brush.InfoSoft" Color="#0C2331"/>
     <SolidColorBrush x:Key="Brush.Bar" Color="#525AA4"/>
+    <!-- 프로젝트 색: 강조색(인디고) 한 가지의 밝기만 바꿔 다섯 개를 돌려 씁니다. 회사 공통은 회색. 칸 사이는 검정 틈으로 나눕니다. -->
+    <SolidColorBrush x:Key="Brush.Shade0" Color="#8C94FF"/>
+    <SolidColorBrush x:Key="Brush.Shade1" Color="#4A52C8"/>
+    <SolidColorBrush x:Key="Brush.Shade2" Color="#B6BBFF"/>
+    <SolidColorBrush x:Key="Brush.Shade3" Color="#6D75EC"/>
+    <SolidColorBrush x:Key="Brush.Shade4" Color="#2E3490"/>
+    <SolidColorBrush x:Key="Brush.Common" Color="#3A3D49"/>
+    <!-- 조직도 연결선 -->
+    <SolidColorBrush x:Key="Brush.Connector" Color="#3A3D49"/>
 
     <!-- ── Fluent 테마 색 맞춤 ───────────────────────────────── -->
     <!-- Fluent 컨트롤(체크박스·달력·입력칸 밑줄·드롭다운 선택 표시)이 윈도우 강조색 대신 앱 강조색을 쓰게 합니다. -->
@@ -93,6 +103,7 @@
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}"/>
         <Setter Property="Margin" Value="0,4,0,0"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="Text.Section" TargetType="TextBlock">
         <Setter Property="FontSize" Value="15"/>
@@ -369,6 +380,55 @@
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="SelectedDateFormat" Value="Short"/>
     </Style>
+    <!-- 빈 날짜 칸의 안내 글자: 런타임 언어 자원에 따라 영어('Select a date')로 나오지 않게 한국어로 고정합니다.
+         틀은 Fluent의 DatePickerTextBox와 같고, 안내 글자(PART_Watermark)의 모양만 바꿉니다. -->
+    <Style TargetType="DatePickerTextBox" BasedOn="{StaticResource DefaultDatePickerTextBoxStyle}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DatePickerTextBox">
+                    <Border x:Name="RootBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                        <Border.Resources>
+                            <Style x:Key="DateTextHostStyle" TargetType="ScrollViewer">
+                                <Setter Property="OverridesDefaultStyle" Value="True"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ScrollViewer">
+                                            <ScrollContentPresenter/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Border.Resources>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="WatermarkStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0"/>
+                                </VisualStateGroup.Transitions>
+                                <VisualState x:Name="Unwatermarked"/>
+                                <VisualState x:Name="Watermarked">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_Watermark" Storyboard.TargetProperty="Opacity" To="1" Duration="0"/>
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                            <ContentControl x:Name="PART_Watermark" Opacity="0" Focusable="False" IsHitTestVisible="False">
+                                <ContentControl.ContentTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{l:T '날짜 선택'}" Foreground="{StaticResource Brush.TextMuted}"/>
+                                    </DataTemplate>
+                                </ContentControl.ContentTemplate>
+                            </ContentControl>
+                            <ScrollViewer x:Name="PART_ContentHost" Style="{StaticResource DateTextHostStyle}" Padding="0"
+                                          HorizontalScrollBarVisibility="Hidden"/>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
     <Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}">
         <!-- Fluent 기본값(최소 너비 120, 높이 32)은 요일 칸·표 칸에 비해 커서 줄입니다. -->
         <Setter Property="MinWidth" Value="0"/>
@@ -432,6 +492,131 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- 예산 막대: 색은 Foreground로 바꿉니다(기본 강조색, 90% 넘으면 주황, 넘치면 빨강). -->
+    <Style x:Key="Progress.Budget" TargetType="ProgressBar" BasedOn="{StaticResource Progress.Thin}">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" CornerRadius="3" Background="{StaticResource Brush.Hover}"/>
+                        <Border x:Name="PART_Indicator" CornerRadius="3" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 누르면 상세로 가는 카드(프로젝트 카드·조직도의 사람) -->
+    <Style x:Key="Button.Card" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource DefaultControlFocusVisualStyle}"/>
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
+        <Setter Property="Background" Value="{StaticResource Brush.Surface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="14,12"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Root" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Top"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.SurfaceAlt}"/>
+                            <Setter TargetName="Root" Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 둘 중 하나를 고르는 붙은 단추(한 번 낸 돈 / 매달 나가는 돈) -->
+    <Style x:Key="Radio.Segment" TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource DefaultControlFocusVisualStyle}"/>
+        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Root" Background="Transparent" CornerRadius="4" Padding="12,6">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.AccentSoft}"/>
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 고를 수 있는 목록(프로젝트·사람·투입 기록) -->
+    <Style x:Key="ListRow" TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource DefaultCollectionFocusVisualStyle}"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Margin" Value="0,0,0,2"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Grid>
+                        <Border x:Name="Bg" CornerRadius="6" Background="Transparent" Padding="12,9">
+                            <ContentPresenter HorizontalAlignment="Stretch"/>
+                        </Border>
+                        <Border x:Name="Bar" Width="3" HorizontalAlignment="Left" Margin="0,9" CornerRadius="2"
+                                Background="{StaticResource Brush.Accent}" Visibility="Collapsed"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{StaticResource Brush.Hover}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{StaticResource Brush.SidebarActive}"/>
+                            <Setter TargetName="Bar" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="RowList" TargetType="ListBox" BasedOn="{StaticResource DefaultListBoxStyle}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource ListRow}"/>
+    </Style>
+
+    <!-- 이름 첫 글자 동그라미 -->
+    <Style x:Key="Avatar" TargetType="Border">
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="CornerRadius" Value="15"/>
+        <Setter Property="Background" Value="{StaticResource Brush.AccentSoft}"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    <Style x:Key="Avatar.Text" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Accent}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
     <!-- ── 표(DataGrid) ─────────────────────────────────────── -->

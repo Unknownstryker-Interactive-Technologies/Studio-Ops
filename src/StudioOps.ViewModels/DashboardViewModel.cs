@@ -24,9 +24,9 @@ public sealed class DashboardViewModel : PageViewModel
     /// <summary>LLM 상담용 운영 현황 요약을 클립보드에 복사.</summary>
     public RelayCommand CopyBriefingCommand { get; }
 
-    public override string Title => "대시보드";
+    public override string Title => L.T("대시보드");
 
-    public override string Subtitle => "오늘 챙길 일과 숫자를 한눈에";
+    public override string Subtitle => L.T("오늘 챙길 일과 숫자를 한눈에");
 
     public ObservableCollection<KpiTile> Tiles { get; } = new();
 
@@ -37,6 +37,13 @@ public sealed class DashboardViewModel : PageViewModel
     public bool HasAlerts => Alerts.Count > 0;
 
     public bool HasUpcoming => Upcoming.Count > 0;
+
+    /// <summary>진행 중인 프로젝트(종료 제외): 이번 달 돈·사람·할 일.</summary>
+    public ObservableCollection<ProjectStripItem> ProjectStrip { get; } = new();
+
+    public bool HasProjectStrip => ProjectStrip.Count > 0;
+
+    public string ProjectStripCaption { get; private set; } = "";
 
     public override void Refresh()
     {
@@ -49,39 +56,39 @@ public sealed class DashboardViewModel : PageViewModel
 
         Tiles.Clear();
         Tiles.Add(new KpiTile(
-            "현금 잔고",
+            L.T("현금 잔고"),
             Fmt.Money(finance.Cash),
-            finance.CashDate is { } cd ? $"{Fmt.Date(cd)} 기록" : "자금 화면에서 입력"));
+            finance.CashDate is { } cd ? L.F("{0} 기록", Fmt.Date(cd)) : L.T("자금 화면에서 입력")));
 
         Tiles.Add(new KpiTile(
-            "월 소진액",
+            L.T("월 소진액"),
             Fmt.Money(finance.MonthlyBurn),
-            $"인건비 {Fmt.Money(finance.MonthlyStaffCost)} · 고정비 {Fmt.Money(finance.MonthlyFixedExpenses)} · 외주 평균 {Fmt.Money(finance.AverageMonthlyOutsourcing)}"));
+            L.F("인건비 {0} · 고정비 {1} · 외주 평균 {2}", Fmt.Money(finance.MonthlyStaffCost), Fmt.Money(finance.MonthlyFixedExpenses), Fmt.Money(finance.AverageMonthlyOutsourcing))));
 
         // 나가는 돈이 아직 하나도 없으면 런웨이는 계산하지 않습니다('제한 없음'으로 보이면 오해하기 쉬움).
         var noBurn = finance.MonthlyBurn <= 0;
         Tiles.Add(new KpiTile(
-            "런웨이 (매출 0 가정)",
+            L.T("런웨이 (매출 0 가정)"),
             finance.Cash is null || noBurn ? "—" : Fmt.Months(finance.RunwayMonthsNoRevenue),
-            noBurn ? NoBurnCaption : $"채용 기준 {settings.MinRunwayMonths}개월",
+            noBurn ? NoBurnCaption : L.F("채용 기준 {0}개월", settings.MinRunwayMonths),
             noBurn ? Tone.Neutral : RunwayTone(finance.Cash, finance.RunwayMonthsNoRevenue, settings.MinRunwayMonths)));
 
         Tiles.Add(new KpiTile(
-            "런웨이 (보수적 매출)",
+            L.T("런웨이 (보수적 매출)"),
             finance.Cash is null || noBurn ? "—" : Fmt.Months(finance.RunwayMonthsConservative),
             noBurn
                 ? NoBurnCaption
                 : finance.RevenueMonthsConsidered > 0
-                    ? $"최근 {finance.RevenueMonthsConsidered}개월 중 최저 월매출 {Fmt.Money(finance.ConservativeMonthlyRevenue)} 반영"
-                    : "매출 기록이 없어 0으로 계산",
+                    ? L.F("최근 {0}개월 중 최저 월매출 {1} 반영", finance.RevenueMonthsConsidered, Fmt.Money(finance.ConservativeMonthlyRevenue))
+                    : L.T("매출 기록이 없어 0으로 계산"),
             !noBurn && finance.CoveredByRevenue ? Tone.Good : Tone.Neutral));
 
         Tiles.Add(new KpiTile(
-            "상시근로자 수",
-            headcount.HasOperatingDays ? $"{headcount.Average:0.##}명" : "—",
+            L.T("상시근로자 수"),
+            headcount.HasOperatingDays ? L.F("{0:0.##}명", headcount.Average) : "—",
             headcount.HasOperatingDays
-                ? $"{(headcount.IsCovered ? "5인 이상" : "5인 미만")} · 오늘 재직 {finance.ActiveEmployees}명"
-                : "가동일 없음",
+                ? L.F("{0} · 오늘 재직 {1}명", (headcount.IsCovered ? L.T("5인 이상") : L.T("5인 미만")), finance.ActiveEmployees)
+                : L.T("가동일 없음"),
             headcount.IsCovered ? Tone.Warning : Tone.Neutral));
 
         var thisMonth = YearMonth.From(today);
@@ -90,11 +97,11 @@ public sealed class DashboardViewModel : PageViewModel
         var withholdingDue = OperatingCalendar.From(settings)
             .OnOrNextBusinessDay(ComplianceScheduler.WithholdingDueRaw(thisMonth, settings.SemiAnnualWithholding));
         Tiles.Add(new KpiTile(
-            "이번 달 외주 지급",
+            L.T("이번 달 외주 지급"),
             Fmt.Money(paid.Sum(p => p.Payment.NetPayable)),
             withheld > 0
-                ? $"{paid.Count}건 · 원천징수 {Fmt.Money(withheld)} ({Fmt.Date(withholdingDue)}까지 신고·납부)"
-                : $"{paid.Count}건"));
+                ? L.F("{0}건 · 원천징수 {1} ({2}까지 신고·납부)", paid.Count, Fmt.Money(withheld), Fmt.Date(withholdingDue))
+                : L.F("{0}건", paid.Count)));
 
         Alerts.Clear();
         foreach (var alert in AlertGenerator.Generate(data, today))
@@ -108,7 +115,33 @@ public sealed class DashboardViewModel : PageViewModel
             Upcoming.Add(new DueRow(item, today));
         }
 
-        OnPropertiesChanged(nameof(HasAlerts), nameof(HasUpcoming), nameof(IsNewFile));
+        BuildProjectStrip();
+        OnPropertiesChanged(nameof(HasAlerts), nameof(HasUpcoming), nameof(IsNewFile), nameof(HasProjectStrip), nameof(ProjectStripCaption));
+    }
+
+    private void BuildProjectStrip()
+    {
+        var data = Session.Data;
+        var today = Session.Today;
+        var current = ProjectCosts.CurrentMonth(data, today).ToDictionary(c => c.ProjectId ?? Guid.Empty);
+        ProjectStrip.Clear();
+        var index = 0;
+        foreach (var project in Pickers.OrderedProjects(data))
+        {
+            var shade = index++ % 5;
+            if (project.IsClosed)
+            {
+                continue;
+            }
+
+            var tasks = data.Tasks.Where(t => t.ProjectId == project.Id && t.IsOpen).ToList();
+            ProjectStrip.Add(new ProjectStripItem(project, current[project.Id], tasks.Count, tasks.Count(t => t.IsOverdue(today)), today, shade));
+        }
+
+        var common = current[Guid.Empty];
+        ProjectStripCaption = common.Total > 0
+            ? L.F("프로젝트를 정하지 않은 회사 공통 비용 이번 달 {0}", Fmt.Man(common.Total))
+            : "";
     }
 
     private void CopyBriefing()
@@ -117,16 +150,13 @@ public sealed class DashboardViewModel : PageViewModel
         if (Dialogs.CopyToClipboard(report))
         {
             Dialogs.ShowInfo(
-                "운영 현황 요약을 복사했습니다(사람 이름은 빠져 있습니다).\n\n" +
-                "Claude 같은 LLM에 붙여 넣고 이렇게 물어보세요:\n" +
-                "· \"이 숫자로 다음 6개월 채용·외주 계획을 짜 줘\"\n" +
-                "· \"런웨이를 늘리려면 어떤 고정비부터 줄일까?\"",
-                "AI 상담용 요약");
+                L.T("운영 현황 요약을 복사했습니다(사람 이름은 빠져 있습니다).\n\nClaude 같은 LLM에 붙여 넣고 이렇게 물어보세요:\n· \"이 숫자로 다음 6개월 채용·외주 계획을 짜 줘\"\n· \"런웨이를 늘리려면 어떤 고정비부터 줄일까?\""),
+                L.T("AI 상담용 요약"));
         }
     }
 
     /// <summary>월 소진액이 0원일 때 런웨이 카드 설명.</summary>
-    public const string NoBurnCaption = "월 소진액이 0원이라 계산하지 않음 — 고정비·직원을 넣으세요";
+    public static string NoBurnCaption => L.T("월 소진액이 0원이라 계산하지 않음 — 고정비·직원을 넣으세요");
 
     private static Tone RunwayTone(decimal? cash, decimal? runway, int minimum)
     {

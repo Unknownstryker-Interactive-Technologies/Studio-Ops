@@ -17,6 +17,7 @@
             <infra:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
             <infra:TextToVisibilityConverter x:Key="TextToVisibility"/>
             <infra:RatioToHeightConverter x:Key="RatioToHeight"/>
+            <infra:ShadeToBrushConverter x:Key="ShadeToBrush"/>
 
             <!-- 숫자 카드(대시보드·자금 화면 공용) -->
             <DataTemplate x:Key="Template.KpiTile" DataType="{x:Type vm:KpiTile}">
@@ -59,6 +60,12 @@
             <!-- 화면(ViewModel) → 뷰 연결 -->
             <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
                 <views:DashboardView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ProjectsViewModel}">
+                <views:ProjectsView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:OrgViewModel}">
+                <views:OrgView/>
             </DataTemplate>
             <DataTemplate DataType="{x:Type vm:StaffViewModel}">
                 <views:StaffView/>

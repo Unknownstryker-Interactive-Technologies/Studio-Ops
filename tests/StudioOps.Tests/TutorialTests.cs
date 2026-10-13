@@ -13,8 +13,8 @@ public static class TutorialTests
         var vm = new TutorialViewModel(session);
         vm.Refresh();
 
-        Assert.Equal(6, vm.Steps.Count);
-        Assert.Equal(3, vm.RequiredTotal);
+        Assert.Equal(8, vm.Steps.Count);
+        Assert.Equal(4, vm.RequiredTotal);
         Assert.Equal(0, vm.RequiredDone);
         Assert.False(vm.AllRequiredDone);
         Assert.Equal(0d, vm.Progress);
@@ -22,7 +22,10 @@ public static class TutorialTests
         Assert.Equal("settings", vm.NextStep!.Target);
         Assert.Contains("비어 있습니다", vm.WelcomeText);
         Assert.Contains("회사 이름, 사업 개시일", vm.Steps[0].Status);
-        Assert.True(vm.Steps.Skip(3).All(s => s.IsOptional));
+        // 필수: 회사 정보·현금·고정비·프로젝트, 나머지(직원·팀과 할 일·외주·매출)는 선택
+        Assert.Equal("1,2,3,5", string.Join(",", vm.Steps.Where(s => !s.IsOptional).Select(s => s.Number)));
+        Assert.Equal("projects", vm.Steps.Single(s => s.Number == 5).Target);
+        Assert.Equal("org", vm.Steps.Single(s => s.Number == 6).Target);
     }
 
     [Test]
@@ -54,6 +57,15 @@ public static class TutorialTests
         main.Finance.ExpenseName = "사무실";
         main.Finance.ExpenseAmountText = "80만";
         main.Finance.SaveExpenseCommand.Execute(null);
+
+        main.Navigate("guide");
+        Assert.False(guide.AllRequiredDone);
+        Assert.Equal("다음 할 일: 프로젝트 만들고 인력·자금 배정", guide.NextStepText);
+
+        main.Navigate("projects");
+        main.Projects.NewProjectCommand.Execute(null);
+        main.Projects.Editor.Name = "첫 게임";
+        main.Projects.SaveProjectCommand.Execute(null);
 
         main.Navigate("guide");
         Assert.True(guide.AllRequiredDone);
@@ -108,9 +120,11 @@ public static class TutorialTests
         vm.Refresh();
         var whens = vm.Routine.Select(r => r.When).ToList();
         Assert.Equal("월초", whens[0]);
-        Assert.Equal("5일", whens[1]);
-        Assert.Equal("10일", whens[2]);
-        Assert.Equal("말일", whens[3]);
+        Assert.Equal("월초", whens[1]); // 프로젝트별 비용 확인
+        Assert.Equal("5일", whens[2]);
+        Assert.Equal("10일", whens[3]);
+        Assert.Equal("말일", whens[4]);
+        Assert.Equal("매주", whens[5]);
         Assert.Equal("채용 전", whens[^1]);
     }
 

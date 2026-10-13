@@ -21,7 +21,7 @@ public static class PaymentCalculator
     {
         if (gross < 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(gross), "금액은 0 이상이어야 합니다.");
+            throw new ArgumentOutOfRangeException(nameof(gross), L.T("금액은 0 이상이어야 합니다."));
         }
 
         switch (kind)

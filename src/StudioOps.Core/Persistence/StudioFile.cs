@@ -8,15 +8,16 @@ public static class StudioFile
 {
     public const string Extension = ".studioops";
 
-    public const string DefaultFileName = "내 스튜디오" + Extension;
+    /// <summary>새 파일의 기본 이름(화면 언어로: 내 스튜디오.studioops / My Studio.studioops).</summary>
+    public static string DefaultFileName => L.T("내 스튜디오") + Extension;
 
     /// <summary>열기 창의 파일 형식(이전 버전의 studio.json과 백업 .json도 열 수 있음).</summary>
-    public const string OpenFilter =
-        "StudioOps 파일 (*.studioops)|*.studioops|이전 버전·백업 파일 (*.json)|*.json|모든 파일 (*.*)|*.*";
+    public static string OpenFilter =>
+        L.T("StudioOps 파일 (*.studioops)|*.studioops|이전 버전·백업 파일 (*.json)|*.json|모든 파일 (*.*)|*.*");
 
-    public const string SaveFilter = "StudioOps 파일 (*.studioops)|*.studioops";
+    public static string SaveFilter => L.T("StudioOps 파일 (*.studioops)|*.studioops");
 
-    public const string BackupFilter = "StudioOps 파일 (*.studioops;*.json)|*.studioops;*.json|모든 파일 (*.*)|*.*";
+    public static string BackupFilter => L.T("StudioOps 파일 (*.studioops;*.json)|*.studioops;*.json|모든 파일 (*.*)|*.*");
 
     /// <summary>열 수 있는 가장 큰 파일. 실수로 동영상 같은 큰 파일을 골랐을 때 멈추지 않게 합니다.</summary>
     public const long MaxFileBytes = 50L * 1024 * 1024;

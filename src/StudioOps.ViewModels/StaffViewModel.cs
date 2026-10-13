@@ -7,17 +7,18 @@ namespace StudioOps.ViewModels;
 
 public sealed class EmployeeRow
 {
-    public EmployeeRow(Employee employee, DateOnly today, StudioSettings settings)
+    public EmployeeRow(Employee employee, DateOnly today, StudioSettings settings, string teamName = "")
     {
         Model = employee;
+        TeamName = teamName;
         IsActive = employee.IsEmployedOn(today);
         StatusText = employee.StartDate > today
-            ? "입사 예정"
+            ? L.T("입사 예정")
             : employee.EndDate is { } end && end < today
-                ? "퇴사"
+                ? L.T("퇴사")
                 : employee.ProbationEndDate is { } p && p >= today
-                    ? $"수습 ~{p:MM-dd}"
-                    : "재직";
+                    ? L.F("수습 ~{0:MM-dd}", p)
+                    : L.T("재직");
         MonthlyCost = FinanceAnalyzer.EmployeeMonthlyCost(employee.MonthlySalary, settings);
         MonthlyCostText = Fmt.Number(MonthlyCost);
     }
@@ -27,6 +28,7 @@ public sealed class EmployeeRow
     public Employee Model { get; }
     public string Name => Model.Name;
     public string Role => Model.Role;
+    public string TeamName { get; }
     public string TypeLabel => DisplayNames.Of(Model.Type);
     public string StartText => Fmt.Date(Model.StartDate);
     public string EndText => Fmt.Date(Model.EndDate);
@@ -44,7 +46,7 @@ public sealed class DayCell
         Label = day.Date.Day.ToString();
         Count = day.Count;
         IsBelow = day.Count < threshold;
-        Tooltip = $"{Fmt.DateWithDay(day.Date)}: {day.Count}명";
+        Tooltip = L.F("{0}: {1}명", Fmt.DateWithDay(day.Date), day.Count);
     }
 
     public string Label { get; }
@@ -67,6 +69,7 @@ public sealed class EmployeeEditor : ObservableObject
     private string _salaryText = "";
     private string _notes = "";
     private string _error = "";
+    private Option<Guid?>? _selectedTeam;
 
     public EmployeeEditor(Func<StudioSettings> settings)
     {
@@ -79,7 +82,7 @@ public sealed class EmployeeEditor : ObservableObject
 
     public bool IsNew => _editingId is null;
 
-    public string Header => IsNew ? "새 직원" : "직원 정보 수정";
+    public string Header => IsNew ? L.T("새 직원") : L.T("직원 정보 수정");
 
     public string Name { get => _name; set => SetProperty(ref _name, value); }
 
@@ -129,18 +132,38 @@ public sealed class EmployeeEditor : ObservableObject
 
     public string Error { get => _error; set => SetProperty(ref _error, value); }
 
+    /// <summary>소속 팀 목록(첫 항목 '팀 없음').</summary>
+    public ObservableCollection<Option<Guid?>> TeamOptions { get; } = new();
+
+    public Option<Guid?>? SelectedTeam
+    {
+        get => _selectedTeam;
+        set
+        {
+            if (value is not null)
+            {
+                SetProperty(ref _selectedTeam, value);
+            }
+        }
+    }
+
+    /// <summary>팀 목록을 다시 채웁니다(지금 고른 팀 유지).</summary>
+    public void SetTeams(StudioData data, Guid? keep)
+    {
+        SelectedTeam = Pickers.Replace(TeamOptions, Pickers.Teams(data), keep);
+    }
+
     public string CostPreview
     {
         get
         {
             if (!InputParser.TryParseMoney(SalaryText, out var salary))
             {
-                return "월 급여를 입력하면 회사 부담 총비용을 계산합니다.";
+                return L.T("월 급여를 입력하면 회사 부담 총비용을 계산합니다.");
             }
 
             var s = _settings();
-            return $"회사 부담 월 총비용 약 {Fmt.Money(FinanceAnalyzer.EmployeeMonthlyCost(salary, s))} " +
-                   $"(급여 × {s.EmployeeCostMultiplier:0.###}: 4대보험 {Fmt.Percent(s.EmployerInsuranceRate)} + 퇴직금 {Fmt.Percent(s.SeveranceAccrualRate)})";
+            return L.F("회사 부담 월 총비용 약 {0} (급여 × {1:0.###}: 4대보험 {2} + 퇴직금 {3})", Fmt.Money(FinanceAnalyzer.EmployeeMonthlyCost(salary, s)), s.EmployeeCostMultiplier, Fmt.Percent(s.EmployerInsuranceRate), Fmt.Percent(s.SeveranceAccrualRate));
         }
     }
 
@@ -155,7 +178,7 @@ public sealed class EmployeeEditor : ObservableObject
 
             var minimum = _settings().MinimumMonthlyWage;
             return salary < minimum
-                ? $"주 40시간 근무라면 최저임금 월 환산액({Fmt.Money(minimum)})보다 낮습니다."
+                ? L.F("주 40시간 근무라면 최저임금 월 환산액({0})보다 낮습니다.", Fmt.Money(minimum))
                 : "";
         }
     }
@@ -172,6 +195,7 @@ public sealed class EmployeeEditor : ObservableObject
         ContractEndDate = InputParser.ToDateTime(employee?.ContractEndDate);
         SalaryText = employee is null ? "" : Fmt.MoneyInput(employee.MonthlySalary);
         Notes = employee?.Notes ?? "";
+        SelectedTeam = TeamOptions.FirstOrDefault(o => o.Value == employee?.TeamId) ?? TeamOptions.FirstOrDefault();
         Error = "";
         OnPropertiesChanged(nameof(IsNew), nameof(Header), nameof(EditingId));
     }
@@ -187,27 +211,27 @@ public sealed class EmployeeEditor : ObservableObject
         string? error = null;
         if (string.IsNullOrWhiteSpace(Name))
         {
-            error = "이름을 입력하세요.";
+            error = L.T("이름을 입력하세요.");
         }
         else if (start is null)
         {
-            error = "입사일을 입력하세요.";
+            error = L.T("입사일을 입력하세요.");
         }
         else if (!InputParser.TryParseMoney(SalaryText, out _))
         {
-            error = "월 급여를 숫자로 입력하세요. 예: 3,200,000 또는 320만";
+            error = L.T("월 급여를 숫자로 입력하세요. 예: 3,200,000 또는 320만");
         }
         else if (end is { } e && e < start)
         {
-            error = "퇴사일이 입사일보다 빠릅니다.";
+            error = L.T("퇴사일이 입사일보다 빠릅니다.");
         }
         else if (probation is { } p && p <= start)
         {
-            error = "수습 종료일은 입사일 이후여야 합니다.";
+            error = L.T("수습 종료일은 입사일 이후여야 합니다.");
         }
         else if (contractEnd is { } c && c < start)
         {
-            error = "계약 종료일이 입사일보다 빠릅니다.";
+            error = L.T("계약 종료일이 입사일보다 빠릅니다.");
         }
 
         if (error is not null)
@@ -252,9 +276,9 @@ public sealed class StaffViewModel : PageViewModel
         ResetEditor();
     }
 
-    public override string Title => "인력";
+    public override string Title => L.T("인력");
 
-    public override string Subtitle => "직원 정보와 상시근로자 수(5인 기준) 판정";
+    public override string Subtitle => L.T("직원 정보와 상시근로자 수(5인 기준) 판정");
 
     public ObservableCollection<EmployeeRow> Employees { get; } = new();
 
@@ -329,24 +353,21 @@ public sealed class StaffViewModel : PageViewModel
     public int RiskyContractorCount => _riskyContractorCount;
 
     public string RiskyContractorText => _riskyContractorCount == 0
-        ? "근로자성 '높음'인 외주가 없습니다."
-        : $"근로자성 '높음' 외주 {_riskyContractorCount}곳({_riskyContractorNames})을 근로자로 보고 계산";
+        ? L.T("근로자성 '높음'인 외주가 없습니다.")
+        : L.F("근로자성 '높음' 외주 {0}곳({1})을 근로자로 보고 계산", _riskyContractorCount, _riskyContractorNames);
 
     public bool IsCovered => _headcount?.IsCovered ?? false;
 
     public string VerdictText => _headcount is null || !_headcount.HasOperatingDays
-        ? "계산할 수 없음"
-        : _headcount.IsCovered ? "5인 이상 사업장" : "5인 미만 사업장";
+        ? L.T("계산할 수 없음")
+        : _headcount.IsCovered ? L.T("5인 이상 사업장") : L.T("5인 미만 사업장");
 
-    public string AverageText => _headcount is { HasOperatingDays: true } h ? $"평균 {h.Average:0.##}명" : "";
+    public string AverageText => _headcount is { HasOperatingDays: true } h ? L.F("평균 {0:0.##}명", h.Average) : "";
 
     public string Explanation => _headcount?.Explanation ?? "";
 
     public string CoverageNote =>
-        "5인 미만 사업장에는 해고 제한·부당해고 구제신청, 연차휴가, 연장·야간·휴일 가산수당이 적용되지 않습니다. " +
-        "최저임금, 근로계약서·임금명세서 교부, 퇴직금, 해고예고는 규모와 관계없이 적용됩니다. " +
-        "연차휴가는 '전 1년간 월 단위로 계속 5명 이상'인지도 따로 봅니다(시행령 제7조의2 ③). " +
-        "휴직자·파견근로자 등 세부 포함 기준은 노무사와 확인하세요.";
+        L.T("5인 미만 사업장에는 해고 제한·부당해고 구제신청, 연차휴가, 연장·야간·휴일 가산수당이 적용되지 않습니다. 최저임금, 근로계약서·임금명세서 교부, 퇴직금, 해고예고는 규모와 관계없이 적용됩니다. 연차휴가는 '전 1년간 월 단위로 계속 5명 이상'인지도 따로 봅니다(시행령 제7조의2 ③). 휴직자·파견근로자 등 세부 포함 기준은 노무사와 확인하세요.");
 
     public override void Refresh()
     {
@@ -354,6 +375,10 @@ public sealed class StaffViewModel : PageViewModel
         if (Editor.EditingId is { } id && Session.Data.Employees.All(e => e.Id != id))
         {
             ResetEditor();
+        }
+        else
+        {
+            Editor.SetTeams(Session.Data, Editor.SelectedTeam?.Value);
         }
 
         RebuildList(Editor.EditingId);
@@ -375,8 +400,9 @@ public sealed class StaffViewModel : PageViewModel
         try
         {
             Employees.Clear();
-            var rows = Session.Data.Employees
-                .Select(e => new EmployeeRow(e, today, settings))
+            var data = Session.Data;
+            var rows = data.Employees
+                .Select(e => new EmployeeRow(e, today, settings, data.FindTeam(e.TeamId)?.Name ?? ""))
                 .Where(r => ShowFormer || r.Model.EndDate is null || r.Model.EndDate >= today)
                 .OrderByDescending(r => r.IsActive)
                 .ThenBy(r => r.Model.StartDate);
@@ -393,7 +419,7 @@ public sealed class StaffViewModel : PageViewModel
         }
 
         var active = Session.Data.Employees.Where(e => e.IsEmployedOn(today)).ToList();
-        ActiveSummary = $"오늘 재직 {active.Count}명 · 월 인건비(회사 부담 총비용) " +
+        ActiveSummary = L.F("오늘 재직 {0}명 · 월 인건비(회사 부담 총비용) ", active.Count) +
                         Fmt.Money(FinanceAnalyzer.StaffMonthlyCost(active, today, settings));
         OnPropertyChanged(nameof(ActiveSummary));
     }
@@ -437,6 +463,7 @@ public sealed class StaffViewModel : PageViewModel
     /// <summary>편집 칸을 '새 직원'으로 비웁니다. 입사일은 오늘로 채워 둡니다.</summary>
     private void ResetEditor()
     {
+        Editor.SetTeams(Session.Data, null);
         Editor.Load(null);
         Editor.StartDate = InputParser.ToDateTime(Session.Today);
         DeleteCommand.RaiseCanExecuteChanged();
@@ -467,7 +494,9 @@ public sealed class StaffViewModel : PageViewModel
             data.Employees.Add(target);
         }
 
-        if (!CommitChange(isNew ? $"직원 추가: {target.Name}" : $"직원 수정: {target.Name}"))
+        DataLinks.MoveEmployee(data, target, Editor.SelectedTeam?.Value is { } teamId && data.FindTeam(teamId) is not null ? teamId : null);
+
+        if (!CommitChange(isNew ? L.F("직원 추가: {0}", target.Name) : L.F("직원 수정: {0}", target.Name)))
         {
             return;
         }
@@ -487,15 +516,37 @@ public sealed class StaffViewModel : PageViewModel
             return;
         }
 
+        var data = Session.Data;
+        var assignments = data.Assignments.Count(a => a.EmployeeId == target.Id);
+        var tasks = data.Tasks.Count(t => t.AssigneeId == target.Id);
+        var leads = data.Teams.Where(t => t.LeadId == target.Id).Select(t => t.Name).ToList();
+        var links = new List<string>();
+        if (assignments > 0)
+        {
+            links.Add(L.F("프로젝트 투입 기록 {0}건은 지워집니다(지난 프로젝트 인건비에서도 빠짐)", assignments));
+        }
+
+        if (tasks > 0)
+        {
+            links.Add(L.F("맡은 할 일 {0}건은 '담당 미정'이 됩니다", tasks));
+        }
+
+        if (leads.Count > 0)
+        {
+            links.Add(L.F("{0} 팀장 자리가 빕니다", string.Join(", ", leads)));
+        }
+
+        var detail = links.Count == 0 ? "" : "\n\n" + string.Join("\n", links.Select(l => "· " + l));
         if (!Dialogs.Confirm(
-                $"{target.Name} 님의 기록을 삭제할까요?\n퇴사했다면 삭제 대신 퇴사일을 입력하세요. 상시근로자 수 계산에 과거 기록이 쓰입니다.",
-                "직원 삭제"))
+                L.F("{0} 님의 기록을 삭제할까요?\n퇴사했다면 삭제 대신 퇴사일을 입력하세요. 상시근로자 수와 프로젝트 인건비 계산에 과거 기록이 쓰입니다.{1}", target.Name, detail),
+                L.T("직원 삭제"),
+                defaultNo: links.Count > 0))
         {
             return;
         }
 
-        Session.Data.Employees.Remove(target);
-        if (!CommitChange($"직원 삭제: {target.Name}"))
+        DataLinks.RemoveEmployee(data, target);
+        if (!CommitChange(L.F("직원 삭제: {0}", target.Name)))
         {
             return;
         }

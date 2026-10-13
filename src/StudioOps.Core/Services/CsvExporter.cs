@@ -16,14 +16,14 @@ public static class CsvExporter
     public static string PaymentsForMonth(StudioData data, YearMonth month)
     {
         var sb = new StringBuilder();
-        AppendRow(sb, "지급일", "외주처", "유형", "분야", "작업", "지급액(세전·공급가액)", "소득세", "지방소득세", "부가세", "실지급액");
+        AppendRow(sb, L.T("지급일"), L.T("외주처"), L.T("유형"), L.T("분야"), L.T("작업"), L.T("지급액(세전·공급가액)"), L.T("소득세"), L.T("지방소득세"), L.T("부가세"), L.T("실지급액"));
 
         foreach (var row in PaidOrders(data, month))
         {
             AppendRow(
                 sb,
                 row.Order.PaidDate!.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                Text(row.Contractor?.Name ?? "(삭제된 외주처)"),
+                Text(row.Contractor?.Name ?? L.T("(삭제된 외주처)")),
                 row.Payment.Kind is { } kind ? DisplayNames.Short(kind) : "",
                 row.Contractor is null ? "" : DisplayNames.Of(row.Contractor.Category),
                 Text(row.Order.Title),

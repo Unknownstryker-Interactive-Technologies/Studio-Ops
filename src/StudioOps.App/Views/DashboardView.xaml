@@ -1,6 +1,7 @@
 <UserControl x:Class="StudioOps.App.Views.DashboardView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:StudioOps.App.Infrastructure"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:StudioOps.ViewModels;assembly=StudioOps.ViewModels"
@@ -12,18 +13,19 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <StackPanel Margin="0,0,0,18">
         <DockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="AI 상담용 요약 복사" Command="{Binding CopyBriefingCommand}"
-                        ToolTip="숫자·건수만 담은 운영 현황을 복사합니다. LLM에 붙여 넣고 계획을 상담하세요."/>
-                <Button Content="채용 판단"
+                <Button Content="{l:T 'AI 상담용 요약 복사'}" Command="{Binding CopyBriefingCommand}"
+                        ToolTip="{l:T '숫자·건수만 담은 운영 현황을 복사합니다. LLM에 붙여 넣고 계획을 상담하세요.'}"/>
+                <Button Content="{l:T '채용 판단'}"
                         Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="hiring"/>
-                <Button Content="일정 전체 보기" Style="{StaticResource Button.Primary}" Margin="0"
+                <Button Content="{l:T '일정 전체 보기'}" Style="{StaticResource Button.Primary}" Margin="0"
                         Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="compliance"/>
             </StackPanel>
@@ -38,15 +40,15 @@
                 Visibility="{Binding IsNewFile, Converter={StaticResource BoolToVisibility}}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="사용법 보기" Style="{StaticResource Button.Primary}"
+                    <Button Content="{l:T '사용법 보기'}" Style="{StaticResource Button.Primary}"
                             Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             CommandParameter="guide"/>
-                    <Button Content="예시 파일 열어 보기" Command="{Binding OpenExampleCommand}" Margin="0"/>
+                    <Button Content="{l:T '예시 파일 열어 보기'}" Command="{Binding OpenExampleCommand}" Margin="0"/>
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="아직 입력한 내용이 없습니다" Style="{StaticResource Text.Strong}" FontSize="14"/>
+                    <TextBlock Text="{l:T '아직 입력한 내용이 없습니다'}" Style="{StaticResource Text.Strong}" FontSize="14"/>
                     <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,0"
-                               Text="[사용법]의 순서대로 회사 정보, 현금 잔고, 고정비를 넣으면 이 화면의 숫자와 알림이 채워집니다. 예시 파일로 먼저 둘러봐도 됩니다(내 파일은 그대로)."/>
+                               Text="{l:T '[사용법]의 순서대로 회사 정보, 현금 잔고, 고정비를 넣으면 이 화면의 숫자와 알림이 채워집니다. 예시 파일로 먼저 둘러봐도 됩니다(내 파일은 그대로).'}"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -61,7 +63,51 @@
             </ItemsControl.ItemsPanel>
         </ItemsControl>
 
-        <Grid Grid.Row="2">
+        <!-- 진행 중인 프로젝트 -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,14" Visibility="{Binding HasProjectStrip, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel Margin="0,0,0,6">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ProjectStripCaption}" Style="{StaticResource Text.Caption}" VerticalAlignment="Bottom"/>
+                <TextBlock Text="{l:T '진행 중인 프로젝트'}" Style="{StaticResource Text.Label}" Margin="0" FontWeight="SemiBold"/>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding ProjectStrip}" Margin="-5,0,-5,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:ProjectStripItem}">
+                        <Button Style="{StaticResource Button.Card}" Margin="5,0" Padding="14,10"
+                                Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="projects" ToolTip="{l:T '프로젝트 화면 열기'}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding StageLabel}" FontSize="11" Margin="8,2,0,0"
+                                               Foreground="{StaticResource Brush.TextMuted}"/>
+                                    <Border Width="9" Height="9" CornerRadius="2" VerticalAlignment="Center" Margin="0,1,8,0"
+                                            Background="{Binding Shade, Converter={StaticResource ShadeToBrush}}"/>
+                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                               Foreground="{StaticResource Brush.Text}"/>
+                                </DockPanel>
+                                <TextBlock FontSize="12" Margin="17,4,0,0" Foreground="{StaticResource Brush.Text}" TextTrimming="CharacterEllipsis">
+                                    <Run Text="{Binding MonthText, Mode=OneWay}"/><Run Text=" · " Foreground="{StaticResource Brush.TextMuted}"/><Run Text="{Binding PeopleText, Mode=OneWay}" Foreground="{StaticResource Brush.TextMuted}"/>
+                                </TextBlock>
+                                <StackPanel Orientation="Horizontal" Margin="17,2,0,0">
+                                    <TextBlock FontSize="11" Foreground="{StaticResource Brush.TextMuted}">
+                                        <Run Text="{Binding LaunchText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding TaskText, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding OverdueText}" FontSize="11" FontWeight="SemiBold" Margin="6,0,0,0"
+                                               Foreground="{StaticResource Brush.Bad}"
+                                               Visibility="{Binding HasOverdue, Converter={StaticResource BoolToVisibility}}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="16"/>
@@ -71,8 +117,8 @@
             <!-- 점검 알림 -->
             <Border Style="{StaticResource Card}">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="점검 알림" Style="{StaticResource Text.Section}"/>
-                    <TextBlock DockPanel.Dock="Top" Text="지금 확인할 알림이 없습니다." Style="{StaticResource Text.Caption}"
+                    <TextBlock DockPanel.Dock="Top" Text="{l:T '점검 알림'}" Style="{StaticResource Text.Section}"/>
+                    <TextBlock DockPanel.Dock="Top" Text="{l:T '지금 확인할 알림이 없습니다.'}" Style="{StaticResource Text.Caption}"
                                Visibility="{Binding HasAlerts, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Alerts}">
@@ -111,8 +157,8 @@
             <!-- 2주 일정 -->
             <Border Grid.Column="2" Style="{StaticResource Card}">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="앞으로 2주" Style="{StaticResource Text.Section}"/>
-                    <TextBlock DockPanel.Dock="Top" Text="2주 안에 다가오는 기한이 없습니다." Style="{StaticResource Text.Caption}"
+                    <TextBlock DockPanel.Dock="Top" Text="{l:T '앞으로 2주'}" Style="{StaticResource Text.Section}"/>
+                    <TextBlock DockPanel.Dock="Top" Text="{l:T '2주 안에 다가오는 기한이 없습니다.'}" Style="{StaticResource Text.Caption}"
                                Visibility="{Binding HasUpcoming, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}"/>
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Upcoming}">
@@ -130,13 +176,14 @@
                                                 <TextBlock Text="{Binding DateText}" FontSize="11" Foreground="{StaticResource Brush.TextMuted}"/>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Border Style="{StaticResource Badge}" Margin="0,0,8,0">
+                                                <!-- DockPanel이라야 남은 너비 안에서 제목이 '…'로 줄어듭니다(가로 StackPanel은 넘쳐서 잘림) -->
+                                                <DockPanel>
+                                                    <Border DockPanel.Dock="Left" Style="{StaticResource Badge}" Margin="0,0,8,0">
                                                         <TextBlock Text="{Binding CategoryLabel}" FontSize="11" Foreground="{StaticResource Brush.TextMuted}"/>
                                                     </Border>
                                                     <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Strong}" TextWrapping="NoWrap"
-                                                               TextTrimming="CharacterEllipsis"/>
-                                                </StackPanel>
+                                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+                                                </DockPanel>
                                                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" Margin="0,3,0,0"/>
                                             </StackPanel>
                                         </Grid>

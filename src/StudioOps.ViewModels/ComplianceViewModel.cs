@@ -49,11 +49,11 @@ public sealed class ComplianceViewModel : PageViewModel
     {
         WindowOptions = new ObservableCollection<Option<int>>
         {
-            new(14, "2주"),
-            new(30, "30일"),
-            new(60, "60일"),
-            new(90, "90일"),
-            new(180, "6개월"),
+            new(14, L.T("2주")),
+            new(30, L.T("30일")),
+            new(60, L.T("60일")),
+            new(90, L.T("90일")),
+            new(180, L.T("6개월")),
         };
         _appliedSettingWindow = session.Settings.AlertWindowDays;
         _window = EnsureWindowOption(_appliedSettingWindow);
@@ -64,9 +64,9 @@ public sealed class ComplianceViewModel : PageViewModel
         _newReminderDate = InputParser.ToDateTime(session.Today.AddDays(7));
     }
 
-    public override string Title => "일정·신고";
+    public override string Title => L.T("일정·신고");
 
-    public override string Subtitle => "원천세·4대보험·간이지급명세서 기한과 인력·외주 일정";
+    public override string Subtitle => L.T("원천세·4대보험·간이지급명세서 기한과 인력·외주 일정");
 
     public ObservableCollection<Option<int>> WindowOptions { get; }
 
@@ -88,10 +88,7 @@ public sealed class ComplianceViewModel : PageViewModel
     public bool HasItems => Items.Count > 0;
 
     public string Disclaimer =>
-        "기한이 토·일요일이나 공휴일이면 다음 영업일로 계산합니다(공휴일 목록은 설정에서 관리). " +
-        "원천세는 지급한 달의 다음 달 10일, 사업소득 간이지급명세서는 다음 달 말일, " +
-        "근로소득 간이지급명세서는 2026년 지급분까지 반기(7월 말·1월 말)·2027년 지급분부터 매월입니다. " +
-        "실제 신고는 세무대리인 일정과 대조하세요.";
+        L.T("기한이 토·일요일이나 공휴일이면 다음 영업일로 계산합니다(공휴일 목록은 설정에서 관리). 원천세는 지급한 달의 다음 달 10일, 사업소득 간이지급명세서는 다음 달 말일, 근로소득 간이지급명세서는 2026년 지급분까지 반기(7월 말·1월 말)·2027년 지급분부터 매월입니다. 실제 신고는 세무대리인 일정과 대조하세요.");
 
     public ObservableCollection<ReminderRow> Reminders { get; } = new();
 
@@ -144,7 +141,7 @@ public sealed class ComplianceViewModel : PageViewModel
             return existing;
         }
 
-        var option = new Option<int>(days, $"{days}일");
+        var option = new Option<int>(days, L.F("기간§{0}일", days));
         var index = WindowOptions.TakeWhile(o => o.Value < days).Count();
         WindowOptions.Insert(index, option);
         return option;
@@ -176,7 +173,7 @@ public sealed class ComplianceViewModel : PageViewModel
     private void OnReminderDoneChanged(ReminderRow row)
     {
         row.Model.Done = row.IsDone;
-        if (!CommitChange(row.IsDone ? $"완료: {row.Title}" : $"다시 열기: {row.Title}"))
+        if (!CommitChange(row.IsDone ? L.F("완료: {0}", row.Title) : L.F("다시 열기: {0}", row.Title)))
         {
             return;
         }
@@ -189,19 +186,19 @@ public sealed class ComplianceViewModel : PageViewModel
         var date = InputParser.ToDateOnly(NewReminderDate);
         if (string.IsNullOrWhiteSpace(NewReminderTitle))
         {
-            ReminderError = "할 일을 입력하세요.";
+            ReminderError = L.T("할 일을 입력하세요.");
             return;
         }
 
         if (date is null)
         {
-            ReminderError = "날짜를 입력하세요.";
+            ReminderError = L.T("날짜를 입력하세요.");
             return;
         }
 
         ReminderError = "";
         Session.Data.Reminders.Add(new Reminder { Title = NewReminderTitle.Trim(), Date = date.Value, Note = NewReminderNote.Trim() });
-        if (!CommitChange($"메모 추가: {NewReminderTitle.Trim()}"))
+        if (!CommitChange(L.F("메모 추가: {0}", NewReminderTitle.Trim())))
         {
             return;
         }
@@ -213,13 +210,13 @@ public sealed class ComplianceViewModel : PageViewModel
 
     private void DeleteReminder()
     {
-        if (_selectedReminder is null || !Dialogs.Confirm($"'{_selectedReminder.Title}' 메모를 삭제할까요?", "메모 삭제"))
+        if (_selectedReminder is null || !Dialogs.Confirm(L.F("'{0}' 메모를 삭제할까요?", _selectedReminder.Title), L.T("메모 삭제")))
         {
             return;
         }
 
         Session.Data.Reminders.Remove(_selectedReminder.Model);
-        if (!CommitChange("메모 삭제"))
+        if (!CommitChange(L.T("메모 삭제")))
         {
             return;
         }
@@ -236,7 +233,7 @@ public sealed class ComplianceViewModel : PageViewModel
         }
 
         reminder.Done = true;
-        if (!CommitChange($"완료: {reminder.Title}"))
+        if (!CommitChange(L.F("완료: {0}", reminder.Title)))
         {
             return;
         }

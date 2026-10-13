@@ -3,17 +3,23 @@ using StudioOps.ViewModels.Infrastructure;
 
 namespace StudioOps.ViewModels;
 
-public sealed class MainViewModel : ObservableObject
+public sealed class MainViewModel : ObservableObject, IDisposable
 {
     private readonly StudioSession _session;
+    private readonly EventHandler _onSaved;
+    private readonly EventHandler _onFileChanged;
+    private readonly EventHandler _onDataReplaced;
     private NavItem? _selectedNav;
     private string _statusText = "";
+    private bool _disposed;
 
     public MainViewModel(StudioSession session)
     {
         _session = session;
 
         Dashboard = new DashboardViewModel(session);
+        Projects = new ProjectsViewModel(session);
+        Org = new OrgViewModel(session);
         Staff = new StaffViewModel(session);
         Contractors = new ContractorsViewModel(session);
         Hiring = new HiringViewModel(session);
@@ -26,15 +32,17 @@ public sealed class MainViewModel : ObservableObject
         // 글리프는 Segoe MDL2 Assets / Segoe Fluent Icons 코드입니다.
         NavItems = new ObservableCollection<NavItem>
         {
-            new("dashboard", "대시보드", "", Dashboard),
-            new("staff", "인력", "", Staff),
-            new("contractors", "외주", "", Contractors),
-            new("hiring", "채용 판단", "", Hiring),
-            new("finance", "자금", "", Finance),
-            new("compliance", "일정·신고", "", Compliance),
-            new("guide", "사용법", "", Guide, startsGroup: true),
-            new("file", "파일", "", Files),
-            new("settings", "설정", "", Settings),
+            new("dashboard", L.T("대시보드"), "", Dashboard),
+            new("projects", L.T("프로젝트"), "", Projects),
+            new("org", L.T("조직·할 일"), "", Org),
+            new("staff", L.T("인력"), "", Staff),
+            new("contractors", L.T("외주"), "", Contractors),
+            new("hiring", L.T("채용 판단"), "", Hiring),
+            new("finance", L.T("자금"), "", Finance),
+            new("compliance", L.T("일정·신고"), "", Compliance),
+            new("guide", L.T("사용법"), "", Guide, startsGroup: true),
+            new("file", L.T("파일"), "", Files),
+            new("settings", L.T("설정"), "", Settings),
         };
 
         NavigateCommand = new RelayCommand<string>(Navigate);
@@ -43,9 +51,18 @@ public sealed class MainViewModel : ObservableObject
         SaveAsCommand = Files.SaveAsCommand;
         OpenMyFileCommand = Files.OpenMyFileCommand;
 
-        _session.Saved += (_, _) => UpdateStatus();
-        _session.FileChanged += (_, _) => OnFileChanged();
-        _session.DataReplaced += (_, _) =>
+        LanguageOptions = L.All.Select(l => new Option<AppLanguage>(l, L.NativeName(l))).ToList();
+        SetLanguageCommand = new RelayCommand<string>(code =>
+        {
+            if (L.FromCode(code) is { } language)
+            {
+                _session.ChangeLanguage(language);
+            }
+        });
+
+        _onSaved = (_, _) => UpdateStatus();
+        _onFileChanged = (_, _) => OnFileChanged();
+        _onDataReplaced = (_, _) =>
         {
             foreach (var item in NavItems)
             {
@@ -54,6 +71,9 @@ public sealed class MainViewModel : ObservableObject
 
             UpdateStatus();
         };
+        _session.Saved += _onSaved;
+        _session.FileChanged += _onFileChanged;
+        _session.DataReplaced += _onDataReplaced;
 
         SelectedNav = NavItems[0];
         UpdateStatus();
@@ -62,6 +82,8 @@ public sealed class MainViewModel : ObservableObject
     public ObservableCollection<NavItem> NavItems { get; }
 
     public DashboardViewModel Dashboard { get; }
+    public ProjectsViewModel Projects { get; }
+    public OrgViewModel Org { get; }
     public StaffViewModel Staff { get; }
     public ContractorsViewModel Contractors { get; }
     public HiringViewModel Hiring { get; }
@@ -80,6 +102,19 @@ public sealed class MainViewModel : ObservableObject
     public RelayCommand SaveAsCommand { get; }
 
     public RelayCommand OpenMyFileCommand { get; }
+
+    /// <summary>왼쪽 아래 언어 고르기(한국어 · English). 언어 이름은 늘 그 언어로 보입니다.</summary>
+    public IReadOnlyList<Option<AppLanguage>> LanguageOptions { get; }
+
+    /// <summary>"ko" 또는 "en".</summary>
+    public RelayCommand<string> SetLanguageCommand { get; }
+
+    public bool IsKorean => !L.IsEnglish;
+
+    public bool IsEnglish => L.IsEnglish;
+
+    /// <summary>지금 보고 있는 화면의 키(dashboard, projects, …).</summary>
+    public string? CurrentKey => _selectedNav?.Key;
 
     public NavItem? SelectedNav
     {
@@ -109,7 +144,7 @@ public sealed class MainViewModel : ObservableObject
         : _session.Settings.CompanyName;
 
     public string WindowTitle => _session.IsExampleFile
-        ? "예시 파일 - StudioOps"
+        ? L.T("예시 파일 - StudioOps")
         : $"{Path.GetFileNameWithoutExtension(_session.FileName)} - StudioOps";
 
     public string FileName => _session.FileName;
@@ -151,6 +186,31 @@ public sealed class MainViewModel : ObservableObject
         SelectedNav = target;
     }
 
+    /// <summary>
+    /// 언어를 바꾼 뒤: 같은 파일·같은 화면으로 화면 상태를 새 언어로 다시 만들고, 이 인스턴스는 정리합니다.
+    /// 화면의 모든 글자(목록·콤보박스 항목 포함)가 새 언어로 다시 계산됩니다.
+    /// </summary>
+    public MainViewModel Recreate()
+    {
+        var next = new MainViewModel(_session);
+        next.Navigate(CurrentKey);
+        Dispose();
+        return next;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _session.Saved -= _onSaved;
+        _session.FileChanged -= _onFileChanged;
+        _session.DataReplaced -= _onDataReplaced;
+    }
+
     /// <summary>창으로 돌아왔을 때: 다른 곳에서 파일이 바뀌었는지 확인합니다.</summary>
     public void CheckExternalChanges() => _session.CheckExternalChanges();
 
@@ -175,11 +235,11 @@ public sealed class MainViewModel : ObservableObject
     private void UpdateStatus()
     {
         StatusText = _session.HasUnsavedChanges
-            ? $"{_session.LastMessage} — 파일에 저장되지 않은 내용이 있습니다 ([파일] 화면에서 다른 위치에 저장할 수 있습니다)"
+            ? L.F("{0} — 파일에 저장되지 않은 내용이 있습니다 ([파일] 화면에서 다른 위치에 저장할 수 있습니다)", _session.LastMessage)
             : _session.LastSavedAt is { } at
-                ? $"{_session.LastMessage} · {at:HH:mm:ss} 저장됨"
+                ? L.F("{0} · {1:HH:mm:ss} 저장됨", _session.LastMessage, at)
                 : string.IsNullOrEmpty(_session.LastMessage)
-                    ? "자동 저장 · 바꾼 내용은 바로 파일에 저장됩니다"
+                    ? L.T("자동 저장 · 바꾼 내용은 바로 파일에 저장됩니다")
                     : _session.LastMessage;
         OnPropertiesChanged(nameof(CompanyName), nameof(SaveFailed), nameof(WindowTitle), nameof(IsExample));
     }

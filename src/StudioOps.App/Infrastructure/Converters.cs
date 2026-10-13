@@ -50,3 +50,16 @@ public sealed class RatioToHeightConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+/// <summary>프로젝트 색 번호(0~4) → 붓. Theme.xaml의 Brush.Shade0~4를 씁니다(회사 공통 색은 화면에서 따로 덮어씀).</summary>
+public sealed class ShadeToBrushConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var index = value is int i ? ((i % 5) + 5) % 5 : 0;
+        return Application.Current?.TryFindResource($"Brush.Shade{index}") ?? DependencyProperty.UnsetValue;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

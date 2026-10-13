@@ -428,7 +428,7 @@ public static class RegressionTests
         dialogs.OpenPath = bad;
 
         vm.RestoreBackupCommand.Execute(null);
-        Assert.Equal(3, session.Data.Employees.Count);
+        Assert.Equal(4, session.Data.Employees.Count);
         Assert.True(dialogs.Messages.Any(m => m.StartsWith("error:", StringComparison.Ordinal)));
     }
 

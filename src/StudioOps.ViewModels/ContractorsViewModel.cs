@@ -19,13 +19,20 @@ public sealed class ContractorRow
         Risk = assessment.Risk;
         RiskLabel = assessment.Label;
         PaperworkText = contractor.ContractSignedDate is null
-            ? "계약서 없음"
-            : contractor.RightsIncludeDerivativeWorks ? "갖춤" : "권리 미확인";
+            ? L.T("계약서 없음")
+            : contractor.RightsIncludeDerivativeWorks ? L.T("갖춤") : L.T("권리 미확인");
         PaperworkOk = contractor.ContractSignedDate is not null && contractor.RightsIncludeDerivativeWorks;
+        var projects = data.ContractorAssignments
+            .Where(a => a.ContractorId == contractor.Id)
+            .Select(a => data.FindProject(a.ProjectId)?.Name)
+            .Where(n => !string.IsNullOrEmpty(n))
+            .ToList();
+        ProjectsText = projects.Count == 0 ? L.T("프로젝트 배정 안 함") : L.T("프로젝트: ") + string.Join(", ", projects);
+        IsUnassigned = projects.Count == 0;
     }
 
     public Contractor Model { get; }
-    public string Name => Model.Name + (Model.Archived ? " (보관)" : "");
+    public string Name => Model.Name + (Model.Archived ? L.T(" (보관)") : "");
     public string CategoryLabel => DisplayNames.Of(Model.Category);
     public string KindLabel => DisplayNames.Short(Model.Kind);
     public int OrderCount { get; }
@@ -35,6 +42,11 @@ public sealed class ContractorRow
     public string RiskLabel { get; }
     public string PaperworkText { get; }
     public bool PaperworkOk { get; }
+
+    /// <summary>이 외주처를 배정한 프로젝트(프로젝트 상세의 자원 배정 > 외주).</summary>
+    public string ProjectsText { get; }
+
+    public bool IsUnassigned { get; }
 }
 
 public sealed class OrderRow
@@ -43,7 +55,8 @@ public sealed class OrderRow
     {
         Model = order;
         var contractor = data.FindContractor(order.ContractorId);
-        ContractorName = contractor?.Name ?? "(삭제된 외주처)";
+        ContractorName = contractor?.Name ?? L.T("(삭제된 외주처)");
+        ProjectName = order.ProjectId is null ? L.T("공통") : Pickers.ProjectName(data, order.ProjectId);
         var payment = PaymentCalculator.Resolve(order, data);
         Net = payment?.NetPayable;
         Withheld = payment?.TotalWithheld ?? 0m;
@@ -54,6 +67,7 @@ public sealed class OrderRow
 
     public WorkOrder Model { get; }
     public string ContractorName { get; }
+    public string ProjectName { get; }
     public string Title => Model.Title;
     public string OrderDateText => Fmt.Date(Model.OrderDate);
     public string DueDateText => Fmt.Date(Model.DueDate);
@@ -74,7 +88,7 @@ public sealed class PaymentRow
     public PaymentRow(CsvExporter.PaidOrderRow row)
     {
         PaidDateText = Fmt.Date(row.Order.PaidDate);
-        ContractorName = row.Contractor?.Name ?? "(삭제된 외주처)";
+        ContractorName = row.Contractor?.Name ?? L.T("(삭제된 외주처)");
         KindLabel = row.Payment.Kind is { } kind ? DisplayNames.Short(kind) : "";
         Title = row.Order.Title;
         Gross = row.Payment.Gross;
@@ -128,11 +142,11 @@ public sealed class ContractorsViewModel : PageViewModel
 
         OrderFilters = new List<Option<string>>
         {
-            new(FilterAll, "전체"),
-            new(FilterOpen, "진행 중"),
-            new(FilterUnpaid, "검수 완료 · 미지급"),
-            new(FilterPaid, "지급 완료"),
-            new(FilterCancelled, "취소"),
+            new(FilterAll, L.T("전체")),
+            new(FilterOpen, L.T("진행 중")),
+            new(FilterUnpaid, L.T("검수 완료 · 미지급")),
+            new(FilterPaid, DisplayNames.Of(OrderStatus.Paid)),
+            new(FilterCancelled, DisplayNames.Of(OrderStatus.Cancelled)),
         };
         _orderFilter = OrderFilters[0];
 
@@ -163,9 +177,9 @@ public sealed class ContractorsViewModel : PageViewModel
         OrderEditor.Load(null);
     }
 
-    public override string Title => "외주";
+    public override string Title => L.T("외주");
 
-    public override string Subtitle => "외주처·발주·검수·지급과 원천징수, 근로자성 점검";
+    public override string Subtitle => L.T("외주처·발주·검수·지급과 원천징수, 근로자성 점검");
 
     /// <summary>0: 외주처, 1: 발주·지급, 2: 월별 지급 내역</summary>
     public int SelectedTab
@@ -193,16 +207,16 @@ public sealed class ContractorsViewModel : PageViewModel
 
     /// <summary>목록이 비었을 때 표 위에 보여 줄 안내.</summary>
     public string ContractorsEmptyText => Session.Data.Contractors.Count == 0
-        ? "아직 등록한 외주처가 없습니다.\n오른쪽 칸을 채우고 [저장]을 누르세요."
-        : "보관한 외주처만 있습니다. [보관한 외주처 포함]을 켜면 보입니다.";
+        ? L.T("아직 등록한 외주처가 없습니다.\n오른쪽 칸을 채우고 [저장]을 누르세요.")
+        : L.T("보관한 외주처만 있습니다. [보관한 외주처 포함]을 켜면 보입니다.");
 
     public string OrdersEmptyText => Session.Data.Orders.Count == 0
         ? Session.Data.Contractors.Count == 0
-            ? "아직 발주가 없습니다.\n먼저 [외주처] 탭에서 외주처를 등록하세요."
-            : "아직 발주가 없습니다.\n[+ 새 발주]를 누르고 오른쪽 칸을 채워 저장하세요."
-        : "이 조건에 맞는 발주가 없습니다. 위의 목록에서 '전체'를 고르세요.";
+            ? L.T("아직 발주가 없습니다.\n먼저 [외주처] 탭에서 외주처를 등록하세요.")
+            : L.T("아직 발주가 없습니다.\n[+ 새 발주]를 누르고 오른쪽 칸을 채워 저장하세요.")
+        : L.T("이 조건에 맞는 발주가 없습니다. 위의 목록에서 '전체'를 고르세요.");
 
-    public string PaymentsEmptyText => "이 달에 지급 완료한 발주가 없습니다.";
+    public string PaymentsEmptyText => L.T("이 달에 지급 완료한 발주가 없습니다.");
 
     // ── 외주처 ─────────────────────────────────────────────────────
 
@@ -245,8 +259,7 @@ public sealed class ContractorsViewModel : PageViewModel
     public RelayCommand NewOrderForContractorCommand { get; }
 
     public string ContractorGuide =>
-        "용역계약서에는 작업 범위(결과물), 검수 기준, 대금 지급 시점, 저작재산권 양도 범위를 적고 " +
-        "2차적저작물작성권까지 양도한다고 명시하세요. 따로 정하지 않으면 양도 범위에서 빠진 것으로 추정됩니다.";
+        L.T("용역계약서에는 작업 범위(결과물), 검수 기준, 대금 지급 시점, 저작재산권 양도 범위를 적고 2차적저작물작성권까지 양도한다고 명시하세요. 따로 정하지 않으면 양도 범위에서 빠진 것으로 추정됩니다.");
 
     // ── 발주·지급 ──────────────────────────────────────────────────
 
@@ -432,7 +445,7 @@ public sealed class ContractorsViewModel : PageViewModel
         for (var i = 0; i < 24; i++)
         {
             var m = current.AddMonths(-i);
-            MonthOptions.Add(new Option<YearMonth>(m, m.ToKorean()));
+            MonthOptions.Add(new Option<YearMonth>(m, m.ToDisplay()));
         }
 
         YearMonth target;
@@ -476,8 +489,7 @@ public sealed class ContractorsViewModel : PageViewModel
             var local = rows.Sum(r => r.Payment.LocalIncomeTax);
             var vat = rows.Sum(r => r.Payment.Vat);
             var net = rows.Sum(r => r.Payment.NetPayable);
-            PaymentTotals = $"{rows.Count}건 · 지급액 {Fmt.Money(gross)} · 소득세 {Fmt.Money(income)} · 지방소득세 {Fmt.Money(local)} · " +
-                            $"부가세 {Fmt.Money(vat)} · 실지급 {Fmt.Money(net)}";
+            PaymentTotals = L.F("{0}건 · 지급액 {1} · 소득세 {2} · 지방소득세 {3} · 부가세 {4} · 실지급 {5}", rows.Count, Fmt.Money(gross), Fmt.Money(income), Fmt.Money(local), Fmt.Money(vat), Fmt.Money(net));
 
             if (income > 0)
             {
@@ -486,8 +498,7 @@ public sealed class ContractorsViewModel : PageViewModel
                 var withholdingDue = calendar.OnOrNextBusinessDay(
                     ComplianceScheduler.WithholdingDueRaw(month, settings.SemiAnnualWithholding));
                 var statementDue = calendar.OnOrNextBusinessDay(ComplianceScheduler.BusinessIncomeStatementDueRaw(month));
-                PaymentDeadlines = $"원천세 신고·납부 {Fmt.DateWithDay(withholdingDue)}까지 · " +
-                                   $"사업소득 간이지급명세서 {Fmt.DateWithDay(statementDue)}까지";
+                PaymentDeadlines = L.F("원천세 신고·납부 {0}까지 · 사업소득 간이지급명세서 {1}까지", Fmt.DateWithDay(withholdingDue), Fmt.DateWithDay(statementDue));
             }
         }
 
@@ -523,7 +534,7 @@ public sealed class ContractorsViewModel : PageViewModel
             data.Contractors.Add(target);
         }
 
-        if (!CommitChange(isNew ? $"외주처 추가: {target.Name}" : $"외주처 수정: {target.Name}"))
+        if (!CommitChange(isNew ? L.F("외주처 추가: {0}", target.Name) : L.F("외주처 수정: {0}", target.Name)))
         {
             return;
         }
@@ -548,19 +559,20 @@ public sealed class ContractorsViewModel : PageViewModel
         if (orderCount > 0)
         {
             Dialogs.ShowInfo(
-                $"{target.Name}에는 발주·지급 기록이 {orderCount}건 있어 삭제할 수 없습니다.\n" +
-                "원천세·지급명세서 자료로 남겨야 하니 '보관'에 체크하고 저장해 목록에서 숨기세요.",
-                "외주처 삭제");
+                L.F("{0}에는 발주·지급 기록이 {1}건 있어 삭제할 수 없습니다.\n원천세·지급명세서 자료로 남겨야 하니 '보관'에 체크하고 저장해 목록에서 숨기세요.", target.Name, orderCount),
+                L.T("외주처 삭제"));
             return;
         }
 
-        if (!Dialogs.Confirm($"{target.Name} 외주처를 삭제할까요?", "외주처 삭제"))
+        var assigned = data.ContractorAssignments.Count(a => a.ContractorId == target.Id);
+        var detail = assigned > 0 ? L.F("\n프로젝트 배정 {0}건도 함께 지워집니다.", assigned) : "";
+        if (!Dialogs.Confirm(L.F("{0} 외주처를 삭제할까요?{1}", target.Name, detail), L.T("외주처 삭제")))
         {
             return;
         }
 
-        data.Contractors.Remove(target);
-        if (!CommitChange($"외주처 삭제: {target.Name}"))
+        DataLinks.RemoveContractor(data, target);
+        if (!CommitChange(L.F("외주처 삭제: {0}", target.Name)))
         {
             return;
         }
@@ -574,8 +586,8 @@ public sealed class ContractorsViewModel : PageViewModel
     private void BrowseContractFile()
     {
         var path = Dialogs.PickOpenFile(
-            "계약서 파일 선택",
-            "계약서 (*.pdf;*.docx;*.hwp;*.hwpx;*.png;*.jpg)|*.pdf;*.docx;*.hwp;*.hwpx;*.png;*.jpg|모든 파일 (*.*)|*.*");
+            L.T("계약서 파일 선택"),
+            L.T("계약서 (*.pdf;*.docx;*.hwp;*.hwpx;*.png;*.jpg)|*.pdf;*.docx;*.hwp;*.hwpx;*.png;*.jpg|모든 파일 (*.*)|*.*"));
         if (path is not null)
         {
             ContractorEditor.ContractFilePath = path;
@@ -587,7 +599,7 @@ public sealed class ContractorsViewModel : PageViewModel
         var path = ContractorEditor.ContractFilePath;
         if (!File.Exists(path))
         {
-            Dialogs.ShowError($"파일을 찾을 수 없습니다.\n{path}", "계약서 열기");
+            Dialogs.ShowError(L.F("파일을 찾을 수 없습니다.\n{0}", path), L.T("계약서 열기"));
             return;
         }
 
@@ -630,7 +642,7 @@ public sealed class ContractorsViewModel : PageViewModel
             data.Orders.Add(target);
         }
 
-        if (!CommitChange(isNew ? $"발주 추가: {target.Title}" : $"발주 수정: {target.Title}"))
+        if (!CommitChange(isNew ? L.F("발주 추가: {0}", target.Title) : L.F("발주 수정: {0}", target.Title)))
         {
             return;
         }
@@ -649,15 +661,15 @@ public sealed class ContractorsViewModel : PageViewModel
         }
 
         var message = target.Status == OrderStatus.Paid
-            ? $"'{target.Title}'은(는) 지급 완료 기록입니다. 삭제하면 원천세·지급명세서 자료에서도 빠집니다.\n정말 삭제할까요? (잘못 입력한 경우에만 삭제하세요)"
-            : $"'{target.Title}' 발주를 삭제할까요? 진행하지 않기로 했다면 상태를 '취소'로 바꿔도 됩니다.";
-        if (!Dialogs.Confirm(message, "발주 삭제"))
+            ? L.F("'{0}'은(는) 지급 완료 기록입니다. 삭제하면 원천세·지급명세서 자료에서도 빠집니다.\n정말 삭제할까요? (잘못 입력한 경우에만 삭제하세요)", target.Title)
+            : L.F("'{0}' 발주를 삭제할까요? 진행하지 않기로 했다면 상태를 '취소'로 바꿔도 됩니다.", target.Title);
+        if (!Dialogs.Confirm(message, L.T("발주 삭제")))
         {
             return;
         }
 
         data.Orders.Remove(target);
-        if (!CommitChange($"발주 삭제: {target.Title}"))
+        if (!CommitChange(L.F("발주 삭제: {0}", target.Title)))
         {
             return;
         }
@@ -676,7 +688,7 @@ public sealed class ContractorsViewModel : PageViewModel
 
         order.Status = OrderStatus.Accepted;
         order.AcceptedDate = Session.Today;
-        if (!CommitChange($"검수 완료: {order.Title}"))
+        if (!CommitChange(L.F("검수 완료: {0}", order.Title)))
         {
             return;
         }
@@ -697,11 +709,11 @@ public sealed class ContractorsViewModel : PageViewModel
 
         var payment = PaymentCalculator.Calculate(order, contractor, data.Settings);
         var detail = payment.TotalWithheld > 0
-            ? $"\n원천징수 {Fmt.Money(payment.TotalWithheld)} (소득세 {Fmt.Money(payment.IncomeTax)} + 지방소득세 {Fmt.Money(payment.LocalIncomeTax)})"
-            : payment.Vat > 0 ? $"\n부가세 {Fmt.Money(payment.Vat)} 포함" : "";
+            ? L.F("\n원천징수 {0} (소득세 {1} + 지방소득세 {2})", Fmt.Money(payment.TotalWithheld), Fmt.Money(payment.IncomeTax), Fmt.Money(payment.LocalIncomeTax))
+            : payment.Vat > 0 ? L.F("\n부가세 {0} 포함", Fmt.Money(payment.Vat)) : "";
         if (!Dialogs.Confirm(
-                $"'{order.Title}'을(를) 오늘({Fmt.Date(Session.Today)}) 지급 완료로 기록할까요?\n이체할 금액: {Fmt.Money(payment.NetPayable)}{detail}",
-                "지급 완료"))
+                L.F("'{0}'을(를) 오늘({1}) 지급 완료로 기록할까요?\n이체할 금액: {2}{3}", order.Title, Fmt.Date(Session.Today), Fmt.Money(payment.NetPayable), detail),
+                L.T("지급 완료")))
         {
             return;
         }
@@ -710,7 +722,7 @@ public sealed class ContractorsViewModel : PageViewModel
         order.AcceptedDate ??= Session.Today;
         order.PaidDate = Session.Today;
         order.Payment = payment;
-        if (!CommitChange($"지급 완료: {order.Title}"))
+        if (!CommitChange(L.F("지급 완료: {0}", order.Title)))
         {
             return;
         }
@@ -734,7 +746,7 @@ public sealed class ContractorsViewModel : PageViewModel
         }
 
         var month = option.Value;
-        var path = Dialogs.PickSaveFile("지급 내역 CSV 저장", $"외주지급_{month}.csv", "CSV 파일 (*.csv)|*.csv");
+        var path = Dialogs.PickSaveFile(L.T("지급 내역 CSV 저장"), L.F("외주지급_{0}.csv", month), L.T("CSV 파일 (*.csv)|*.csv"));
         if (path is null)
         {
             return;
@@ -744,12 +756,12 @@ public sealed class ContractorsViewModel : PageViewModel
         {
             File.WriteAllText(path, CsvExporter.PaymentsForMonth(Session.Data, month), CsvExporter.FileEncoding);
             Dialogs.ShowInfo(
-                $"저장했습니다.\n{path}\n\n세무대리인에게 보낼 때 소득자 주민등록번호는 별도의 안전한 방법으로 전달하세요.",
-                "CSV 저장");
+                L.F("저장했습니다.\n{0}\n\n세무대리인에게 보낼 때 소득자 주민등록번호는 별도의 안전한 방법으로 전달하세요.", path),
+                L.T("CSV 저장"));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Dialogs.ShowError($"저장하지 못했습니다.\n{ex.Message}", "CSV 저장");
+            Dialogs.ShowError(L.F("저장하지 못했습니다.\n{0}", ex.Message), L.T("CSV 저장"));
         }
     }
 

@@ -25,15 +25,36 @@ public static class StudioDataValidator
             }
         }
 
-        Run("자금 계산", () => FinanceAnalyzer.Summarize(data, today));
-        Run("상시근로자 수", () => HeadcountCalculator.Calculate(
+        Run(L.T("자금 계산"), () => FinanceAnalyzer.Summarize(data, today));
+        Run(L.T("상시근로자 수"), () => HeadcountCalculator.Calculate(
             data.Employees, today, OperatingCalendar.From(data.Settings), data.Settings.FoundedDate));
-        Run("점검 알림", () => AlertGenerator.Generate(data, today));
-        Run("일정", () => ComplianceScheduler.Generate(data, today, 365));
-        Run("채용 판단", () => HiringGateEvaluator.Evaluate(
+        Run(L.T("점검 알림"), () => AlertGenerator.Generate(data, today));
+        Run(L.T("일정"), () => ComplianceScheduler.Generate(data, today, 365));
+        Run(L.T("채용 판단"), () => HiringGateEvaluator.Evaluate(
             data, new HiringInput("", 3_000_000m, ContractorCategory.Art, data.Settings.MinBottleneckMonths, true), today));
-        Run("운영 요약", () => StatusReport.Build(data, today));
-        Run("지급 내역", () =>
+        Run(L.T("운영 요약"), () => StatusReport.Build(data, today));
+        Run(L.T("프로젝트 비용"), () =>
+        {
+            ProjectCosts.CurrentMonth(data, today);
+            ProjectCosts.PeopleLoad(data, today);
+            foreach (var project in data.Projects)
+            {
+                ProjectCosts.SpentToDate(data, project, today);
+                var month = YearMonth.From(today);
+                ProjectCosts.MonthlyTotals(data, project, month.AddMonths(-11), month, today);
+            }
+        });
+        Run(L.T("자원 배정"), () =>
+        {
+            ResourcePool.Capital(data, today);
+            ResourcePool.Sources(data);
+            ResourcePool.People(data, today);
+            foreach (var item in data.Gear)
+            {
+                ResourcePool.Gear(data, item);
+            }
+        });
+        Run(L.T("지급 내역"), () =>
         {
             var months = data.Orders
                 .Where(o => o.Status == OrderStatus.Paid && o.PaidDate is not null)

@@ -25,7 +25,7 @@ public sealed class RecentFileRow
 
     public bool CanOpen => Exists && !IsCurrent;
 
-    public string StateText => IsCurrent ? "열려 있음" : Exists ? "" : "찾을 수 없음";
+    public string StateText => IsCurrent ? L.T("열려 있음") : Exists ? "" : L.T("찾을 수 없음");
 }
 
 /// <summary>파일 화면: 데이터 파일 열기·새로 만들기·다른 이름으로 저장·사본 저장(공유)·백업.</summary>
@@ -46,9 +46,9 @@ public sealed class FileViewModel : PageViewModel
         OpenMyFileCommand = new RelayCommand(() => Session.OpenMyFile());
     }
 
-    public override string Title => "파일";
+    public override string Title => L.T("파일");
 
-    public override string Subtitle => "모든 데이터는 파일 하나에 들어 있습니다 — 열기·저장·공유·백업";
+    public override string Subtitle => L.T("모든 데이터는 파일 하나에 들어 있습니다 — 열기·저장·공유·백업");
 
     public string FileName => Session.FileName;
 
@@ -61,19 +61,18 @@ public sealed class FileViewModel : PageViewModel
     public bool SaveFailed => Session.HasUnsavedChanges;
 
     public string SavedText => Session.HasUnsavedChanges
-        ? "마지막 변경을 저장하지 못했습니다. [다른 이름으로 저장]으로 다른 위치에 저장하세요."
+        ? L.T("마지막 변경을 저장하지 못했습니다. [다른 이름으로 저장]으로 다른 위치에 저장하세요.")
         : Session.LastSavedAt is { } at
-            ? $"자동 저장됨 · {at:HH:mm:ss}"
-            : "자동 저장 — 바꾼 내용은 바로 이 파일에 저장됩니다";
+            ? L.F("자동 저장됨 · {0:HH:mm:ss}", at)
+            : L.T("자동 저장 — 바꾼 내용은 바로 이 파일에 저장됩니다");
 
     public string ContentSummary
     {
         get
         {
             var d = Session.Data;
-            var company = string.IsNullOrWhiteSpace(d.Settings.CompanyName) ? "회사 이름 없음" : d.Settings.CompanyName;
-            return $"{company} · 직원 {d.Employees.Count}명 · 외주처 {d.Contractors.Count}곳 · 발주 {d.Orders.Count}건 · " +
-                   $"현금 기록 {d.CashSnapshots.Count}건 · 매출 기록 {d.Revenues.Count}건 · 고정비 {d.Expenses.Count}개";
+            var company = string.IsNullOrWhiteSpace(d.Settings.CompanyName) ? L.T("회사 이름 없음") : d.Settings.CompanyName;
+            return L.F("{0} · 직원 {1}명 · 외주처 {2}곳 · 발주 {3}건 · 현금 기록 {4}건 · 매출 기록 {5}건 · 고정비 {6}개", company, d.Employees.Count, d.Contractors.Count, d.Orders.Count, d.CashSnapshots.Count, d.Revenues.Count, d.Expenses.Count);
         }
     }
 
@@ -113,8 +112,8 @@ public sealed class FileViewModel : PageViewModel
     private void NewFile()
     {
         var path = Dialogs.PickSaveFile(
-            "새 파일 만들기",
-            Path.GetFileName(StudioFile.UniquePath(Path.Combine(StartFolder, "새 스튜디오" + StudioFile.Extension))),
+            L.T("새 파일 만들기"),
+            Path.GetFileName(StudioFile.UniquePath(Path.Combine(StartFolder, L.T("새 스튜디오") + StudioFile.Extension))),
             StudioFile.SaveFilter,
             StartFolder);
         if (path is not null)
@@ -125,7 +124,7 @@ public sealed class FileViewModel : PageViewModel
 
     private void OpenFile()
     {
-        var path = Dialogs.PickOpenFile("파일 열기", StudioFile.OpenFilter, StartFolder);
+        var path = Dialogs.PickOpenFile(L.T("파일 열기"), StudioFile.OpenFilter, StartFolder);
         if (path is not null)
         {
             Session.OpenFile(path);
@@ -136,9 +135,9 @@ public sealed class FileViewModel : PageViewModel
     {
         // 예시에서 내 파일을 만들 때는 이미 있는 내 파일과 겹치지 않는 이름을 권합니다.
         var name = IsExample
-            ? Path.GetFileName(StudioFile.UniquePath(Path.Combine(StartFolder, "새 스튜디오" + StudioFile.Extension)))
+            ? Path.GetFileName(StudioFile.UniquePath(Path.Combine(StartFolder, L.T("새 스튜디오") + StudioFile.Extension)))
             : Session.FileName;
-        var path = Dialogs.PickSaveFile("다른 이름으로 저장", name, StudioFile.SaveFilter, StartFolder);
+        var path = Dialogs.PickSaveFile(L.T("다른 이름으로 저장"), name, StudioFile.SaveFilter, StartFolder);
         if (path is not null)
         {
             Session.SaveAs(path);
@@ -149,16 +148,15 @@ public sealed class FileViewModel : PageViewModel
     {
         var stem = Path.GetFileNameWithoutExtension(Session.FileName);
         var path = Dialogs.PickSaveFile(
-            "사본 저장 (공유용)",
-            $"{stem} 사본 {Session.Today:yyyyMMdd}{StudioFile.Extension}",
+            L.T("사본 저장 (공유용)"),
+            L.F("{0} 사본 {1:yyyyMMdd}{2}", stem, Session.Today, StudioFile.Extension),
             StudioFile.SaveFilter,
             Session.Paths.DocumentsFolder);
         if (path is not null && Session.SaveCopy(path))
         {
             Dialogs.ShowInfo(
-                $"사본을 저장했습니다.\n{path}\n\n이 파일을 메일·메신저·USB로 보내면, 받는 사람은 StudioOps의 [파일 > 열기]로 열 수 있습니다.\n" +
-                "지금 화면은 계속 원래 파일에 저장됩니다.",
-                "사본 저장");
+                L.F("사본을 저장했습니다.\n{0}\n\n이 파일을 메일·메신저·USB로 보내면, 받는 사람은 StudioOps의 [파일 > 열기]로 열 수 있습니다.\n지금 화면은 계속 원래 파일에 저장됩니다.", path),
+                L.T("사본 저장"));
         }
     }
 
@@ -171,7 +169,7 @@ public sealed class FileViewModel : PageViewModel
     private void RestoreBackup()
     {
         Directory.CreateDirectory(Session.BackupDirectory);
-        var path = Dialogs.PickOpenFile("백업에서 되살리기", StudioFile.BackupFilter, Session.BackupDirectory);
+        var path = Dialogs.PickOpenFile(L.T("백업에서 되살리기"), StudioFile.BackupFilter, Session.BackupDirectory);
         if (path is not null)
         {
             Session.RestoreFrom(path);
@@ -187,7 +185,7 @@ public sealed class FileViewModel : PageViewModel
 
         if (!File.Exists(row.Path))
         {
-            if (Dialogs.Confirm($"파일을 찾을 수 없습니다.\n{row.Path}\n\n최근 목록에서 뺄까요?", "최근 파일"))
+            if (Dialogs.Confirm(L.F("파일을 찾을 수 없습니다.\n{0}\n\n최근 목록에서 뺄까요?", row.Path), L.T("최근 파일")))
             {
                 Session.AppState?.Forget(row.Path);
                 Refresh();

@@ -23,7 +23,21 @@ public partial class MainWindow : Window
 
         // 저장하지 못한 변경이 있으면 닫기 전에 묻습니다.
         Closing += (_, e) => e.Cancel = ViewModel is { } vm && !vm.ConfirmExit();
+
+        // 언어를 바꾸면 날짜 형식을 맞추고 화면 상태를 새 언어로 다시 만듭니다(같은 화면 유지).
+        L.LanguageChanged += OnLanguageChanged;
+        Closed += (_, _) => L.LanguageChanged -= OnLanguageChanged;
     }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) =>
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            LanguageCulture.Apply(L.Current);
+            if (ViewModel is { } vm)
+            {
+                DataContext = vm.Recreate();
+            }
+        });
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;
 

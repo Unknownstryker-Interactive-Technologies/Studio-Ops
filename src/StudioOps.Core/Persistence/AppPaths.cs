@@ -24,8 +24,13 @@ public sealed class AppPaths
 
     public string ErrorLogPath => Path.Combine(AppDataRoot, "error.log");
 
-    /// <summary>사용법 화면에서 여는 예시 파일. 열 때마다 새로 만들어 내 파일과 섞이지 않습니다.</summary>
-    public string ExamplePath => Path.Combine(AppDataRoot, "예시", "예시 스튜디오" + StudioFile.Extension);
+    /// <summary>사용법 화면에서 여는 예시 파일(화면 언어의 예시). 열 때마다 새로 만들어 내 파일과 섞이지 않습니다.</summary>
+    public string ExamplePath => ExamplePathFor(L.Current);
+
+    /// <summary>언어마다 예시 파일이 따로 있습니다(한국어 예시 / 영어 예시).</summary>
+    public string ExamplePathFor(AppLanguage language) => language == AppLanguage.English
+        ? Path.Combine(AppDataRoot, "example", "Example Studio" + StudioFile.Extension)
+        : Path.Combine(AppDataRoot, "예시", "예시 스튜디오" + StudioFile.Extension); // loc:skip — 언어와 관계없이 같은 경로(번역하지 않음)
 
     public string DefaultNewFilePath => Path.Combine(DocumentsFolder, StudioFile.DefaultFileName);
 
@@ -46,7 +51,7 @@ public sealed class AppPaths
         return new AppPaths(appData, string.IsNullOrEmpty(documents) ? appData : Path.Combine(documents, "StudioOps"));
     }
 
-    public bool IsExample(string path) => StudioFile.SamePath(path, ExamplePath);
+    public bool IsExample(string path) => L.All.Any(language => StudioFile.SamePath(path, ExamplePathFor(language)));
 
     /// <summary>백업 폴더 안의 파일인지. 백업은 작업 파일로 열지 않습니다(정리할 때 지워질 수 있음).</summary>
     public bool IsBackup(string path) => StudioFile.IsUnder(path, BackupRoot);

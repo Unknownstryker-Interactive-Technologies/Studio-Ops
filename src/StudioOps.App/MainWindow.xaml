@@ -1,6 +1,7 @@
 <Window x:Class="StudioOps.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:StudioOps.App.Infrastructure"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:StudioOps.ViewModels;assembly=StudioOps.ViewModels"
@@ -42,18 +43,31 @@
                                FontSize="12" Margin="20,4,0,0" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
 
-                <!-- 열린 파일 · 오늘 -->
+                <!-- 화면 언어 · 열린 파일 · 오늘 -->
                 <StackPanel DockPanel.Dock="Bottom" Margin="12,0,12,14">
+                    <!-- 언어 이름은 늘 그 언어로 보여 줍니다(어느 언어로 보고 있든 찾을 수 있게) -->
+                    <Border Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                            CornerRadius="6" Padding="2" Margin="0,0,0,10" HorizontalAlignment="Left"
+                            ToolTip="{l:T '화면 언어 (이 PC에 저장, 데이터 파일과 무관)'}">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Style="{StaticResource Radio.Segment}" GroupName="Language" Content="한국어" FontSize="12"
+                                         IsChecked="{Binding IsKorean, Mode=OneWay}" Command="{Binding SetLanguageCommand}" CommandParameter="ko"
+                                         AutomationProperties.Name="한국어"/>
+                            <RadioButton Style="{StaticResource Radio.Segment}" GroupName="Language" Content="English" FontSize="12"
+                                         IsChecked="{Binding IsEnglish, Mode=OneWay}" Command="{Binding SetLanguageCommand}" CommandParameter="en"
+                                         AutomationProperties.Name="English"/>
+                        </StackPanel>
+                    </Border>
                     <Button Style="{StaticResource Button.Sidebar}" Command="{Binding NavigateCommand}" CommandParameter="file"
                             ToolTip="{Binding DataFilePath}">
                         <StackPanel>
-                            <TextBlock Text="열린 파일" FontSize="11" Foreground="{StaticResource Brush.SidebarText}"/>
+                            <TextBlock Text="{l:T '열린 파일'}" FontSize="11" Foreground="{StaticResource Brush.SidebarText}"/>
                             <TextBlock Text="{Binding FileName}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Brush.Text}"
                                        TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Button>
                     <StackPanel Margin="12,10,0,0">
-                        <TextBlock Text="오늘" Foreground="{StaticResource Brush.SidebarText}" FontSize="11"/>
+                        <TextBlock Text="{l:T '오늘'}" Foreground="{StaticResource Brush.SidebarText}" FontSize="11"/>
                         <TextBlock Text="{Binding TodayText}" Foreground="{StaticResource Brush.Text}" FontSize="13" Margin="0,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
@@ -87,10 +101,10 @@
                     BorderThickness="0,0,0,1" Padding="28,10"
                     Visibility="{Binding IsExample, Converter={StaticResource BoolToVisibility}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="내 파일로 돌아가기" Style="{StaticResource Button.Primary}"
+                    <Button DockPanel.Dock="Right" Content="{l:T '내 파일로 돌아가기'}" Style="{StaticResource Button.Primary}"
                             Command="{Binding OpenMyFileCommand}" Margin="12,0,0,0"/>
                     <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource Brush.Warn}"
-                               Text="예시 파일을 보고 있습니다. 여기서 바꾼 내용은 예시 파일에만 저장되고, 내 파일에는 영향이 없습니다."/>
+                               Text="{l:T '예시 파일을 보고 있습니다. 여기서 바꾼 내용은 예시 파일에만 저장되고, 내 파일에는 영향이 없습니다.'}"/>
                 </DockPanel>
             </Border>
 

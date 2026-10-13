@@ -217,7 +217,7 @@ public static class SessionFileTests
         main.Files.OpenFileCommand.Execute(null);
 
         Assert.True(StudioFile.SamePath(other, session.DataFilePath));
-        Assert.Equal(3, main.Staff.Employees.Count);
+        Assert.Equal(4, main.Staff.Employees.Count);
         Assert.Equal("받은 파일 - StudioOps", main.WindowTitle);
         Assert.Equal("받은 파일.studioops", main.FileName);
         Assert.True(StudioFile.SamePath(other, session.RecentFiles[0]));
@@ -228,7 +228,7 @@ public static class SessionFileTests
         main.Staff.Editor.Name = "새 사람";
         main.Staff.Editor.SalaryText = "300만";
         main.Staff.SaveCommand.Execute(null);
-        Assert.Equal(4, JsonDataStore.ReadFile(other).Employees.Count);
+        Assert.Equal(5, JsonDataStore.ReadFile(other).Employees.Count);
         Assert.Equal(0, JsonDataStore.ReadFile(path).Employees.Count);
     }
 
@@ -263,7 +263,7 @@ public static class SessionFileTests
         main.Files.SaveCopyCommand.Execute(null);
         Assert.True(File.Exists(copy));
         Assert.True(StudioFile.SamePath(path, session.DataFilePath), "사본 저장 뒤에도 원래 파일을 계속 씀");
-        Assert.Equal(3, JsonDataStore.ReadFile(copy).Employees.Count);
+        Assert.Equal(4, JsonDataStore.ReadFile(copy).Employees.Count);
         Assert.Contains("공유용", dialogs.Messages.Last());
 
         var moved = Path.Combine(dir, "새 이름.studioops");
@@ -292,7 +292,7 @@ public static class SessionFileTests
         Assert.True(session.Data.IsEmpty);
         Assert.Equal("", session.Settings.CompanyName);
         Assert.True(File.Exists(fresh));
-        Assert.Equal(3, JsonDataStore.ReadFile(path).Employees.Count);
+        Assert.Equal(4, JsonDataStore.ReadFile(path).Employees.Count);
         Assert.Equal(0, main.Staff.Employees.Count);
     }
 
@@ -353,7 +353,7 @@ public static class ExampleFileTests
         Assert.True(session.IsExampleFile);
         Assert.True(main.IsExample);
         Assert.Equal("예시 파일 - StudioOps", main.WindowTitle);
-        Assert.Equal(3, session.Data.Employees.Count);
+        Assert.Equal(4, session.Data.Employees.Count);
         Assert.True(StudioFile.SamePath(path, session.RecentFiles[0]), "예시는 최근 목록에 넣지 않음");
         Assert.Equal("내 회사", JsonDataStore.ReadFile(path).Settings.CompanyName); // 내 파일은 그대로
 
@@ -380,7 +380,7 @@ public static class ExampleFileTests
         session.Commit("예시 비움");
 
         session.OpenExample();
-        Assert.Equal(3, session.Data.Employees.Count);
+        Assert.Equal(4, session.Data.Employees.Count);
     }
 
     [Test]

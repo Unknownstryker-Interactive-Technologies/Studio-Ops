@@ -9,6 +9,9 @@
   <ItemGroup>
     <!-- 사용법 화면의 '예시 파일 열어 보기'용. 앱 데이터에는 섞이지 않고 별도 파일로만 열립니다. -->
     <EmbeddedResource Include="..\..\samples\example-studio.studioops" LogicalName="StudioOps.Core.Example.studioops" />
+    <EmbeddedResource Include="..\..\samples\example-studio.en.studioops" LogicalName="StudioOps.Core.Example.en.studioops" WithCulture="false" />
+    <!-- 영어 번역표(키: 한국어 원문). 화면별로 나눈 파일을 앱이 하나로 합쳐 씁니다. -->
+    <EmbeddedResource Include="Localization\en\*.json" LogicalName="StudioOps.Loc.en.%(Filename).json" />
   </ItemGroup>
 
 </Project>

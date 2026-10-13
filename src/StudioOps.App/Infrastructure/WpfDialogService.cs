@@ -62,7 +62,7 @@ public sealed class WpfDialogService : IDialogService
         }
         catch (Exception ex)
         {
-            ShowError($"열 수 없습니다.\n{path}\n{ex.Message}", "열기");
+            ShowError(L.F("열 수 없습니다.\n{0}\n{1}", path, ex.Message), L.T("열기"));
         }
     }
 
@@ -82,7 +82,7 @@ public sealed class WpfDialogService : IDialogService
             }
         }
 
-        ShowError("클립보드에 복사하지 못했습니다. 잠시 후 다시 시도하세요.", "복사");
+        ShowError(L.T("클립보드에 복사하지 못했습니다. 잠시 후 다시 시도하세요."), L.T("복사"));
         return false;
     }
 

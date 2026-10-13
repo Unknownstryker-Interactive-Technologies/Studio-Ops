@@ -116,10 +116,10 @@ public partial class MessageDialog : Window
 
     private static (MessageBoxResult Result, string Label)[] Choices(MessageBoxButton buttons) => buttons switch
     {
-        MessageBoxButton.OKCancel => [(MessageBoxResult.OK, "확인"), (MessageBoxResult.Cancel, "취소")],
-        MessageBoxButton.YesNo => [(MessageBoxResult.Yes, "예"), (MessageBoxResult.No, "아니요")],
-        MessageBoxButton.YesNoCancel => [(MessageBoxResult.Yes, "예"), (MessageBoxResult.No, "아니요"), (MessageBoxResult.Cancel, "취소")],
-        _ => [(MessageBoxResult.OK, "확인")],
+        MessageBoxButton.OKCancel => [(MessageBoxResult.OK, L.T("확인")), (MessageBoxResult.Cancel, L.T("취소"))],
+        MessageBoxButton.YesNo => [(MessageBoxResult.Yes, L.T("예")), (MessageBoxResult.No, L.T("아니요"))],
+        MessageBoxButton.YesNoCancel => [(MessageBoxResult.Yes, L.T("예")), (MessageBoxResult.No, L.T("아니요")), (MessageBoxResult.Cancel, L.T("취소"))],
+        _ => [(MessageBoxResult.OK, L.T("확인"))],
     };
 
     private void ShowKind(MessageBoxImage image)

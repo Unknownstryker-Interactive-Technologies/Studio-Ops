@@ -4,7 +4,8 @@ using System.Text.RegularExpressions;
 namespace StudioOps.ViewModels.Infrastructure;
 
 /// <summary>
-/// 입력칸 문자열 해석. 금액은 "1,200,000", "350만", "1.5억", "1억 2천만", "천만", "2천5백만"을 모두 받습니다.
+/// 입력칸 문자열 해석. 금액은 "1,200,000", "350만", "1.5억", "1억 2천만", "천만", "2천5백만"과
+/// 영어식 "500k", "1.5M", "2B", "₩3,000,000"을 모두 받습니다(어느 언어로 보든 같음).
 /// </summary>
 public static class InputParser
 {
@@ -14,6 +15,25 @@ public static class InputParser
     private static readonly Regex SmallGroup = new(
         @"^(?:(?<q>\d+(?:\.\d+)?)?(?<qu>천))?(?:(?<h>\d+(?:\.\d+)?)?(?<hu>백))?(?:(?<t>\d+(?:\.\d+)?)?(?<tu>십))?(?<n>\d+(?:\.\d+)?)?$",
         RegexOptions.CultureInvariant);
+
+    /// <summary>영어식 단위: 500k = 50만, 1.5M = 150만, 2B = 20억.</summary>
+    private static readonly Regex EnglishUnit = new(
+        @"^(?<n>\d+(?:\.\d+)?)(?<u>[kKmMbB])$",
+        RegexOptions.CultureInvariant);
+
+    /// <summary>금액. 앞에 -를 붙이면 음수(배정 회수 등). 예: 500만, -1,000만.</summary>
+    public static bool TryParseSignedMoney(string? text, out decimal value)
+    {
+        var s = (text ?? "").Trim();
+        var negative = s.StartsWith('-') || s.StartsWith('−');
+        if (!TryParseMoney(negative ? s[1..] : s, out value))
+        {
+            return false;
+        }
+
+        value = negative ? -value : value;
+        return true;
+    }
 
     public static bool TryParseMoney(string? text, out decimal value)
     {
@@ -27,10 +47,24 @@ public static class InputParser
             .Replace(",", "", StringComparison.Ordinal)
             .Replace(" ", "", StringComparison.Ordinal)
             .Replace("원", "", StringComparison.Ordinal)
-            .Replace("₩", "", StringComparison.Ordinal);
+            .Replace("₩", "", StringComparison.Ordinal)
+            .Replace("KRW", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("won", "", StringComparison.OrdinalIgnoreCase);
         if (s.Length is 0 or > 40)
         {
             return false;
+        }
+
+        if (EnglishUnit.Match(s) is { Success: true } english)
+        {
+            var multiplier = char.ToLowerInvariant(english.Groups["u"].Value[0]) switch
+            {
+                'k' => 1_000m,
+                'm' => 1_000_000m,
+                _ => 1_000_000_000m,
+            };
+            value = Math.Round(decimal.Parse(english.Groups["n"].Value, NumberStyles.Number, Inv) * multiplier, 0, MidpointRounding.AwayFromZero);
+            return true;
         }
 
         try

@@ -23,6 +23,9 @@ public sealed class Employee
     /// <summary>월 급여(세전).</summary>
     public decimal MonthlySalary { get; set; }
 
+    /// <summary>소속 팀. 없으면 null.</summary>
+    public Guid? TeamId { get; set; }
+
     public string Notes { get; set; } = "";
 
     public bool IsEmployedOn(DateOnly date) => StartDate <= date && (EndDate is null || date <= EndDate.Value);
@@ -84,6 +87,9 @@ public sealed class WorkOrder
     /// <summary>지급 완료 시점에 계산해 둔 세금 내역.</summary>
     public PaymentBreakdown? Payment { get; set; }
 
+    /// <summary>이 발주가 들어간 프로젝트. 없으면 회사 공통.</summary>
+    public Guid? ProjectId { get; set; }
+
     public string Notes { get; set; } = "";
 
     [JsonIgnore]
@@ -125,12 +131,16 @@ public sealed class RevenueRecord
     /// <summary>예: Steam, 콘솔, 퍼블리셔, 정부지원금.</summary>
     public string Source { get; set; } = "";
 
+    /// <summary>이 매출을 낸 프로젝트. 없으면 회사 공통(지원금 등).</summary>
+    public Guid? ProjectId { get; set; }
+
     public string Note { get; set; } = "";
 
     [JsonIgnore]
     public YearMonth Period => new(Year, Month);
 }
 
+/// <summary>매달 나가는 돈(임대료, 구독료, 서버비 등).</summary>
 public sealed class RecurringExpense
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -138,7 +148,28 @@ public sealed class RecurringExpense
     public ExpenseCategory Category { get; set; } = ExpenseCategory.Other;
     public decimal MonthlyAmount { get; set; }
     public bool Active { get; set; } = true;
+
+    /// <summary>프로젝트. 없으면 회사 공통.</summary>
+    public Guid? ProjectId { get; set; }
+
+    /// <summary>내기 시작한 날(선택). 없으면 프로젝트 시작일부터 낸 것으로 봅니다.</summary>
+    public DateOnly? StartDate { get; set; }
+
+    /// <summary>그만 낸 날(선택). '사용 중'을 끄면 그날로 기록합니다.</summary>
+    public DateOnly? EndDate { get; set; }
+
     public string Note { get; set; } = "";
+
+    /// <summary>지금 기준으로 그날 내는 중인지(사용 중이고 시작·끝 날짜 안). 월 소진액과 '이번 달' 비용에 씁니다.</summary>
+    public bool IsChargedOn(DateOnly date) =>
+        Active && (StartDate is null || StartDate.Value <= date) && (EndDate is null || date <= EndDate.Value);
+
+    /// <summary>
+    /// 지난 기간 계산용: 그날 이 돈을 냈는지. 끝난 날이 있으면 그날까지 냈고, 없으면 '사용 중'일 때만 계속 내는 것으로 봅니다
+    /// (끝난 날 없이 꺼 둔 예전 항목은 언제 멈췄는지 몰라 지난 비용에 넣지 않음).
+    /// </summary>
+    public bool WasChargedOn(DateOnly date) =>
+        (StartDate is null || StartDate.Value <= date) && (EndDate is { } end ? date <= end : Active);
 }
 
 public sealed class Reminder

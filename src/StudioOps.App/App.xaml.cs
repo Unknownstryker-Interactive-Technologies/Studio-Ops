@@ -20,11 +20,17 @@ public partial class App : Application
 
     private Mutex? _singleInstance;
     private AppPaths _paths = AppPaths.Default();
+    private AppStateStore? _appState;
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        ApplyKoreanCulture();
+
+        // 화면 언어: 이 PC에 저장한 언어, 없으면 Windows 표시 언어(한국어가 아니면 영어).
+        _appState = new AppStateStore(_paths.StatePath);
+        var language = _appState.Language ?? L.FromCulture(CultureInfo.CurrentUICulture);
+        L.Set(language);
+        ApplyCulture(language);
 
         var fileArgument = e.Args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
         _singleInstance = new Mutex(initiallyOwned: true, SingleInstanceName, out var createdNew);
@@ -33,8 +39,8 @@ public partial class App : Application
             MessageDialog.Show(
                 null,
                 fileArgument is null
-                    ? "StudioOps가 이미 실행 중입니다. 열려 있는 창을 사용하세요."
-                    : $"StudioOps가 이미 실행 중입니다. 열려 있는 창에서 [파일 > 열기]로 이 파일을 여세요.\n{fileArgument}",
+                    ? L.T("StudioOps가 이미 실행 중입니다. 열려 있는 창을 사용하세요.")
+                    : L.F("StudioOps가 이미 실행 중입니다. 열려 있는 창에서 [파일 > 열기]로 이 파일을 여세요.\n{0}", fileArgument),
                 "StudioOps",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -54,7 +60,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             WriteLog(ex);
-            MessageBox.Show($"시작하지 못했습니다.\n\n{ex.Message}\n\n로그: {_paths.ErrorLogPath}", "StudioOps",
+            MessageBox.Show(L.F("시작하지 못했습니다.\n\n{0}\n\n로그: {1}", ex.Message, _paths.ErrorLogPath), "StudioOps",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }
@@ -74,7 +80,7 @@ public partial class App : Application
     private void Start(string[] args, string? fileArgument)
     {
         var dialogs = new WpfDialogService();
-        var appState = new AppStateStore(_paths.StatePath);
+        var appState = _appState ?? new AppStateStore(_paths.StatePath);
         var today = DateOnly.FromDateTime(DateTime.Now);
 
         // 개발·점검용: STUDIOOPS_DATA로 데이터 파일을 직접 지정할 수 있습니다(최근 파일 목록에는 남기지 않음).
@@ -105,7 +111,7 @@ public partial class App : Application
             main.Navigate("guide");
         }
 
-        // 시작 화면 지정: StudioOps.exe --page=finance (dashboard, staff, contractors, hiring, finance, compliance, guide, file, settings)
+        // 시작 화면 지정: StudioOps.exe --page=finance (dashboard, projects, org, staff, contractors, hiring, finance, compliance, guide, file, settings), 탭까지: --page=projects:people
         var page = args.FirstOrDefault(a => a.StartsWith("--page=", StringComparison.OrdinalIgnoreCase));
         if (page is not null)
         {
@@ -119,15 +125,14 @@ public partial class App : Application
         if (plan.IgnoredBackup is { } backup)
         {
             dialogs.ShowInfo(
-                $"백업 폴더의 파일은 바로 열어 쓰지 않습니다.\n{backup}\n\n[파일 > 백업에서 되살리기]로 지금 파일에 되살릴 수 있습니다.",
+                L.F("백업 폴더의 파일은 바로 열어 쓰지 않습니다.\n{0}\n\n[파일 > 백업에서 되살리기]로 지금 파일에 되살릴 수 있습니다.", backup),
                 "StudioOps");
         }
 
         if (plan.MissingFile is { } missing && !StudioFile.SamePath(missing, store.FilePath))
         {
             dialogs.ShowInfo(
-                $"지난번에 쓰던 파일을 찾을 수 없어 다른 파일을 열었습니다.\n찾을 수 없는 파일: {missing}\n지금 연 파일: {store.FilePath}\n\n" +
-                "파일을 옮겼다면 [파일 > 열기]로 다시 여세요. USB나 네트워크 드라이브라면 연결한 뒤 여세요.",
+                L.F("지난번에 쓰던 파일을 찾을 수 없어 다른 파일을 열었습니다.\n찾을 수 없는 파일: {0}\n지금 연 파일: {1}\n\n파일을 옮겼다면 [파일 > 열기]로 다시 여세요. USB나 네트워크 드라이브라면 연결한 뒤 여세요.", missing, store.FilePath),
                 "StudioOps");
         }
     }
@@ -157,17 +162,16 @@ public partial class App : Application
                     // 문제 파일은 건드리지 않습니다(공유 폴더 파일일 수도 있음).
                     var answer = MessageDialog.Show(
                         null,
-                        $"이 파일을 열 수 없습니다.\n{path}\n\n{problem}\n\n" +
-                        "[예] 다른 파일을 고릅니다\n[아니요] 빈 새 파일로 시작합니다 (이 파일은 그대로 두고, [파일] 화면의 최근 파일에서 다시 열 수 있습니다)\n[취소] 종료합니다",
+                        L.F("이 파일을 열 수 없습니다.\n{0}\n\n{1}\n\n[예] 다른 파일을 고릅니다\n[아니요] 빈 새 파일로 시작합니다 (이 파일은 그대로 두고, [파일] 화면의 최근 파일에서 다시 열 수 있습니다)\n[취소] 종료합니다", path, problem),
                         "StudioOps",
                         MessageBoxButton.YesNoCancel,
                         MessageBoxImage.Error);
                     if (answer == MessageBoxResult.Yes)
                     {
-                        var picked = dialogs.PickOpenFile("파일 열기", StudioFile.OpenFilter, Path.GetDirectoryName(path));
+                        var picked = dialogs.PickOpenFile(L.T("파일 열기"), StudioFile.OpenFilter, Path.GetDirectoryName(path));
                         if (picked is not null && _paths.IsBackup(picked))
                         {
-                            dialogs.ShowInfo("백업 폴더의 파일은 바로 열어 쓰지 않습니다. 앱을 연 뒤 [파일 > 백업에서 되살리기]를 쓰세요.", "StudioOps");
+                            dialogs.ShowInfo(L.T("백업 폴더의 파일은 바로 열어 쓰지 않습니다. 앱을 연 뒤 [파일 > 백업에서 되살리기]를 쓰세요."), "StudioOps");
                         }
                         else if (picked is not null)
                         {
@@ -209,13 +213,12 @@ public partial class App : Application
             return false; // 읽을 수 없는 예전 파일은 그대로 두고 새로 시작합니다.
         }
 
-        var looksLikeSample = legacy.Settings.CompanyName == "예시 스튜디오";
+        var looksLikeSample = legacy.Settings.CompanyName == "예시 스튜디오"; // loc:skip (1.0 예시 파일의 회사 이름)
         var answer = MessageDialog.Show(
             null,
-            "이전 버전(1.0)에서 쓰던 데이터가 있습니다.\n" +
-            $"{legacyPath}\n직원 {legacy.Employees.Count}명 · 외주처 {legacy.Contractors.Count}곳 · 발주 {legacy.Orders.Count}건" +
-            (looksLikeSample ? "\n\n예시 데이터가 들어 있는 파일로 보입니다." : "") +
-            "\n\n[예] 이 데이터를 새 파일로 옮겨 이어서 씁니다\n[아니요] 빈 새 파일로 시작합니다 (이전 파일은 그대로 둡니다)",
+            L.F("이전 버전(1.0)에서 쓰던 데이터가 있습니다.\n{0}\n직원 {1}명 · 외주처 {2}곳 · 발주 {3}건", legacyPath, legacy.Employees.Count, legacy.Contractors.Count, legacy.Orders.Count) +
+            (looksLikeSample ? L.T("\n\n예시 데이터가 들어 있는 파일로 보입니다.") : "") +
+            L.T("\n\n[예] 이 데이터를 새 파일로 옮겨 이어서 씁니다\n[아니요] 빈 새 파일로 시작합니다 (이전 파일은 그대로 둡니다)"),
             "StudioOps",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question,
@@ -233,7 +236,7 @@ public partial class App : Application
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageDialog.Show(null, $"데이터를 옮기지 못해 빈 새 파일로 시작합니다.\n{ex.Message}", "StudioOps",
+            MessageDialog.Show(null, L.F("데이터를 옮기지 못해 빈 새 파일로 시작합니다.\n{0}", ex.Message), "StudioOps",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -254,7 +257,7 @@ public partial class App : Application
             WriteLog(ex);
         }
 
-        MessageDialog.Show(null, $"옮긴 데이터로는 계산을 할 수 없어 빈 새 파일로 시작합니다. 이전 파일은 그대로 있습니다.\n\n{problem}",
+        MessageDialog.Show(null, L.F("옮긴 데이터로는 계산을 할 수 없어 빈 새 파일로 시작합니다. 이전 파일은 그대로 있습니다.\n\n{0}", problem),
             "StudioOps", MessageBoxButton.OK, MessageBoxImage.Warning);
         return false;
     }
@@ -273,7 +276,7 @@ public partial class App : Application
                 created = true;
                 if (!StudioFile.SamePath(candidate, path))
                 {
-                    dialogs.ShowInfo($"문서 폴더에 파일을 만들 수 없어 여기에 만들었습니다.\n{candidate}\n\n[파일 > 다른 이름으로 저장]으로 옮길 수 있습니다.", "StudioOps");
+                    dialogs.ShowInfo(L.F("문서 폴더에 파일을 만들 수 없어 여기에 만들었습니다.\n{0}\n\n[파일 > 다른 이름으로 저장]으로 옮길 수 있습니다.", candidate), "StudioOps");
                 }
 
                 return true;
@@ -285,7 +288,7 @@ public partial class App : Application
         }
 
         store = _paths.CreateStore(path);
-        MessageDialog.Show(null, $"데이터 파일을 만들 수 없습니다.\n{path}\n\n로그: {_paths.ErrorLogPath}", "StudioOps",
+        MessageDialog.Show(null, L.F("데이터 파일을 만들 수 없습니다.\n{0}\n\n로그: {1}", path, _paths.ErrorLogPath), "StudioOps",
             MessageBoxButton.OK, MessageBoxImage.Error);
         return false;
     }
@@ -297,7 +300,7 @@ public partial class App : Application
         problem = "";
         if (!store.Exists)
         {
-            problem = "파일을 찾을 수 없습니다. 옮기거나 지웠을 수 있습니다.";
+            problem = L.T("파일을 찾을 수 없습니다. 옮기거나 지웠을 수 있습니다.");
             return false;
         }
 
@@ -306,7 +309,7 @@ public partial class App : Application
             data = store.Load(loaded =>
             {
                 var issues = StudioDataValidator.Check(loaded, today);
-                return issues.Count == 0 ? null : "이 파일로는 계산을 할 수 없습니다.\n" + string.Join("\n", issues.Take(5));
+                return issues.Count == 0 ? null : L.T("이 파일로는 계산을 할 수 없습니다.\n") + string.Join("\n", issues.Take(5));
             });
             return true;
         }
@@ -317,17 +320,14 @@ public partial class App : Application
         }
     }
 
-    private static void ApplyKoreanCulture()
+    private static void ApplyCulture(AppLanguage language)
     {
-        // 날짜·숫자를 한국어 형식으로 표시(DatePicker 등은 기본이 en-US).
-        var korean = CultureInfo.GetCultureInfo("ko-KR");
-        CultureInfo.DefaultThreadCurrentCulture = korean;
-        CultureInfo.DefaultThreadCurrentUICulture = korean;
-        Thread.CurrentThread.CurrentCulture = korean;
-        Thread.CurrentThread.CurrentUICulture = korean;
+        // 날짜·숫자 형식과 DatePicker·달력의 글자를 화면 언어에 맞춥니다(WPF 기본은 en-US).
+        // 실행 중에 언어를 바꾸면 MainWindow가 LanguageCulture.Apply로 다시 맞춥니다.
+        LanguageCulture.Apply(language);
         FrameworkElement.LanguageProperty.OverrideMetadata(
             typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(korean.IetfLanguageTag)));
+            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(language == AppLanguage.English ? "en-US" : "ko-KR")));
     }
 
     /// <summary>점검용: STUDIOOPS_TRACE_BINDINGS에 파일 경로를 주면 바인딩 오류를 그 파일에 남깁니다.</summary>
@@ -369,15 +369,15 @@ public partial class App : Application
         // 창이 뜨기 전에 난 오류면 계속할 수 없으니 종료합니다(창 없이 프로세스만 남지 않게).
         if (MainWindow is not { IsLoaded: true })
         {
-            MessageBox.Show($"시작하지 못했습니다.\n\n{e.Exception.Message}\n\n로그: {_paths.ErrorLogPath}", "StudioOps",
+            MessageBox.Show(L.F("시작하지 못했습니다.\n\n{0}\n\n로그: {1}", e.Exception.Message, _paths.ErrorLogPath), "StudioOps",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
         }
 
         MessageBox.Show(
-            $"예상하지 못한 오류가 났습니다. 입력한 데이터는 마지막 저장 시점까지 보존됩니다.\n\n{e.Exception.Message}\n\n로그: {_paths.ErrorLogPath}",
-            "StudioOps 오류",
+            L.F("예상하지 못한 오류가 났습니다. 입력한 데이터는 마지막 저장 시점까지 보존됩니다.\n\n{0}\n\n로그: {1}", e.Exception.Message, _paths.ErrorLogPath),
+            L.T("StudioOps 오류"),
             MessageBoxButton.OK,
             MessageBoxImage.Error);
     }

@@ -61,5 +61,13 @@ public readonly record struct YearMonth(int Year, int Month) : IComparable<YearM
 
     public override string ToString() => $"{Year:0000}-{Month:00}";
 
-    public string ToKorean() => $"{Year}년 {Month}월";
+    /// <summary>화면 표시: 2026년 10월 / Oct 2026.</summary>
+    public string ToDisplay() => L.IsEnglish
+        ? new DateTime(Year, Month, 1).ToString("MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        : $"{Year}년 {Month}월"; // loc:skip (한국어 표시)
+
+    /// <summary>짧은 표시(같은 해 안의 월): 9월 / Sep.</summary>
+    public string ToShortDisplay() => L.IsEnglish
+        ? new DateTime(Year, Month, 1).ToString("MMM", System.Globalization.CultureInfo.InvariantCulture)
+        : $"{Month}월"; // loc:skip (한국어 표시)
 }

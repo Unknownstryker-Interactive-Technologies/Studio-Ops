@@ -45,6 +45,8 @@ public sealed class JsonDataStore
     private static readonly string[] KnownKeys =
     {
         "format", "schemaVersion", "settings", "employees", "contractors", "orders", "cashSnapshots", "revenues", "expenses", "reminders",
+        "projects", "teams", "assignments", "tasks", "spendings",
+        "fundingSources", "capitalAllocations", "contractorAssignments", "gear", "gearAllocations", "assets",
     };
 
     private readonly bool _keepBackups;
@@ -82,7 +84,7 @@ public sealed class JsonDataStore
             // 확인하며 읽을 때(파일 열기·다시 불러오기)는 없는 파일을 빈 데이터로 바꾸지 않습니다.
             if (validate is not null)
             {
-                throw new DataLoadException("파일을 찾을 수 없습니다. 옮기거나 지웠을 수 있습니다.");
+                throw new DataLoadException(L.T("파일을 찾을 수 없습니다. 옮기거나 지웠을 수 있습니다."));
             }
 
             _known = null;
@@ -206,18 +208,18 @@ public sealed class JsonDataStore
         }
         catch (JsonException ex)
         {
-            throw new DataLoadException($"데이터 형식이 올바르지 않습니다 ({ex.Message}).", ex);
+            throw new DataLoadException(L.F("데이터 형식이 올바르지 않습니다 ({0}).", ex.Message), ex);
         }
 
         if (data is null)
         {
-            throw new DataLoadException("데이터가 비어 있습니다.");
+            throw new DataLoadException(L.T("데이터가 비어 있습니다."));
         }
 
         if (data.SchemaVersion > StudioData.CurrentSchemaVersion)
         {
             throw new DataLoadException(
-                $"더 새로운 버전의 앱에서 만든 파일입니다 (형식 {data.SchemaVersion}). 앱을 업데이트하세요.");
+                L.F("더 새로운 버전의 앱에서 만든 파일입니다 (형식 {0}). 앱을 업데이트하세요.", data.SchemaVersion));
         }
 
         try
@@ -230,7 +232,7 @@ public sealed class JsonDataStore
         }
         catch (Exception ex)
         {
-            throw new DataLoadException($"데이터를 확인하다 문제가 생겼습니다 ({ex.Message}).", ex);
+            throw new DataLoadException(L.F("데이터를 확인하다 문제가 생겼습니다 ({0}).", ex.Message), ex);
         }
 
         return data;
@@ -279,19 +281,19 @@ public sealed class JsonDataStore
             var info = new FileInfo(path);
             if (!info.Exists)
             {
-                throw new DataLoadException("파일이 없습니다. 옮기거나 지웠을 수 있습니다.");
+                throw new DataLoadException(L.T("파일이 없습니다. 옮기거나 지웠을 수 있습니다."));
             }
 
             if (info.Length > StudioFile.MaxFileBytes)
             {
-                throw new DataLoadException("파일이 너무 커서 StudioOps 데이터 파일이 아닌 것 같습니다.");
+                throw new DataLoadException(L.T("파일이 너무 커서 StudioOps 데이터 파일이 아닌 것 같습니다."));
             }
 
             return File.ReadAllBytes(path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new DataLoadException($"파일을 열 수 없습니다: {ex.Message}", ex);
+            throw new DataLoadException(L.F("파일을 열 수 없습니다: {0}", ex.Message), ex);
         }
     }
 
@@ -373,7 +375,7 @@ public sealed class JsonDataStore
         }
         catch (JsonException ex)
         {
-            throw new DataLoadException($"StudioOps 데이터 파일이 아니거나 깨진 파일입니다 ({ex.Message}).", ex);
+            throw new DataLoadException(L.F("StudioOps 데이터 파일이 아니거나 깨진 파일입니다 ({0}).", ex.Message), ex);
         }
 
         using (document)
@@ -381,7 +383,7 @@ public sealed class JsonDataStore
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {
-                throw new DataLoadException("StudioOps 데이터 파일이 아닙니다.");
+                throw new DataLoadException(L.T("StudioOps 데이터 파일이 아닙니다."));
             }
 
             var recognized = false;
@@ -391,7 +393,7 @@ public sealed class JsonDataStore
                     && !(property.Value.ValueKind == JsonValueKind.String
                          && string.Equals(property.Value.GetString(), StudioData.FormatName, StringComparison.Ordinal)))
                 {
-                    throw new DataLoadException("StudioOps 데이터 파일이 아닙니다 (다른 프로그램의 파일).");
+                    throw new DataLoadException(L.T("StudioOps 데이터 파일이 아닙니다 (다른 프로그램의 파일)."));
                 }
 
                 recognized |= KnownKeys.Contains(property.Name, StringComparer.OrdinalIgnoreCase);
@@ -399,7 +401,7 @@ public sealed class JsonDataStore
 
             if (!recognized)
             {
-                throw new DataLoadException("StudioOps 데이터 파일이 아닙니다 (알아볼 수 있는 내용이 없습니다).");
+                throw new DataLoadException(L.T("StudioOps 데이터 파일이 아닙니다 (알아볼 수 있는 내용이 없습니다)."));
             }
         }
     }
@@ -419,7 +421,7 @@ public sealed class JsonDataStore
         {
             if (date is { } d && (d < MinDate || d > MaxDate))
             {
-                problems.Add($"{what}: 날짜 {d:yyyy-MM-dd}");
+                problems.Add(L.F("{0}: 날짜 {1:yyyy-MM-dd}", what, d));
             }
         }
 
@@ -432,7 +434,7 @@ public sealed class JsonDataStore
         foreach (var h in s.Holidays)
         {
             h.Name ??= "";
-            CheckDate(h.Date, $"공휴일·휴무일 '{h.Name}'");
+            CheckDate(h.Date, L.F("공휴일·휴무일 '{0}'", h.Name));
 
             // 이 필드가 없던 파일: 기본 공휴일 날짜는 법정 공휴일로 되살립니다.
             if (!h.IsStatutory && DefaultHolidays.IsBuiltIn(h.Date))
@@ -441,7 +443,7 @@ public sealed class JsonDataStore
             }
         }
 
-        CheckDate(s.FoundedDate, "사업 개시일");
+        CheckDate(s.FoundedDate, L.T("사업 개시일"));
         s.PayDay = Math.Clamp(s.PayDay, 1, 31);
         s.EmployerInsuranceRate = Math.Clamp(s.EmployerInsuranceRate, 0m, 1m);
         s.SeveranceAccrualRate = Math.Clamp(s.SeveranceAccrualRate, 0m, 1m);
@@ -464,26 +466,79 @@ public sealed class JsonDataStore
         data.Revenues = (data.Revenues ?? new List<RevenueRecord>()).Where(x => x is not null).ToList();
         data.Expenses = (data.Expenses ?? new List<RecurringExpense>()).Where(x => x is not null).ToList();
         data.Reminders = (data.Reminders ?? new List<Reminder>()).Where(x => x is not null).ToList();
+        data.Projects = (data.Projects ?? new List<Project>()).Where(x => x is not null).ToList();
+        data.Teams = (data.Teams ?? new List<Team>()).Where(x => x is not null).ToList();
+        data.Assignments = (data.Assignments ?? new List<Assignment>()).Where(x => x is not null).ToList();
+        data.Tasks = (data.Tasks ?? new List<WorkTask>()).Where(x => x is not null).ToList();
+        data.Spendings = (data.Spendings ?? new List<Spending>()).Where(x => x is not null).ToList();
+        data.FundingSources = (data.FundingSources ?? new List<FundingSource>()).Where(x => x is not null).ToList();
+        data.CapitalAllocations = (data.CapitalAllocations ?? new List<CapitalAllocation>()).Where(x => x is not null).ToList();
+        data.ContractorAssignments = (data.ContractorAssignments ?? new List<ContractorAssignment>()).Where(x => x is not null).ToList();
+        data.Gear = (data.Gear ?? new List<GearItem>()).Where(x => x is not null).ToList();
+        data.GearAllocations = (data.GearAllocations ?? new List<GearAllocation>()).Where(x => x is not null).ToList();
+
+        // 형식 3의 '에셋'은 형식 2처럼 한 번 낸 돈(에셋·소스)으로 되돌립니다. 여러 프로젝트가 나눠 쓰던 것은 프로젝트마다 나눈 금액으로.
+        foreach (var asset in data.LegacyAssets?.Where(a => a is not null) ?? Enumerable.Empty<LegacyAsset>())
+        {
+            var projects = (asset.ProjectIds ?? new List<Guid>()).Where(id => data.Projects.Any(p => p?.Id == id)).Distinct().ToList();
+            var name = asset.Name ?? "";
+            var note = string.Join(" · ", new[] { asset.Note, string.IsNullOrWhiteSpace(asset.Source) ? null : L.F("산 곳: {0}", asset.Source) }
+                .Where(x => !string.IsNullOrWhiteSpace(x)));
+            if (projects.Count == 0)
+            {
+                data.Spendings.Add(new Spending
+                {
+                    Id = asset.Id, Date = asset.PurchaseDate, Title = name, Category = ExpenseCategory.Assets, Amount = asset.Price, Note = note,
+                });
+                continue;
+            }
+
+            var each = Math.Floor(asset.Price / projects.Count);
+            for (var i = 0; i < projects.Count; i++)
+            {
+                data.Spendings.Add(new Spending
+                {
+                    Id = i == 0 ? asset.Id : Guid.NewGuid(),
+                    Date = asset.PurchaseDate,
+                    Title = projects.Count > 1 ? L.F("{0} (프로젝트 {1}개가 나눔)", name, projects.Count) : name,
+                    Category = ExpenseCategory.Assets,
+                    Amount = i == 0 ? asset.Price - each * (projects.Count - 1) : each,
+                    ProjectId = projects[i],
+                    Note = note,
+                });
+            }
+        }
+
+        data.LegacyAssets = null;
+
+        // 지운 프로젝트·팀·직원을 가리키는 연결은 끊습니다(파일을 손으로 고쳤거나 예전에 지운 경우).
+        var projectIds = data.Projects.Select(p => p.Id).ToHashSet();
+        var teamIds = data.Teams.Select(t => t.Id).ToHashSet();
+        var employeeIds = data.Employees.Select(e => e.Id).ToHashSet();
+        Guid? Project(Guid? id) => id is { } v && projectIds.Contains(v) ? v : null;
+        Guid? Employee(Guid? id) => id is { } v && employeeIds.Contains(v) ? v : null;
 
         foreach (var e in data.Employees)
         {
             e.Name ??= "";
             e.Role ??= "";
             e.Notes ??= "";
-            var who = $"직원 '{e.Name}'";
+            var who = L.F("직원 '{0}'", e.Name);
             if (e.StartDate == default)
             {
-                problems.Add($"{who}: 입사일이 없습니다");
+                problems.Add(L.F("{0}: 입사일이 없습니다", who));
             }
 
-            CheckDate(e.StartDate, $"{who} 입사일");
-            CheckDate(e.EndDate, $"{who} 퇴사일");
-            CheckDate(e.ProbationEndDate, $"{who} 수습 종료일");
-            CheckDate(e.ContractEndDate, $"{who} 계약 종료일");
+            CheckDate(e.StartDate, L.F("{0} 입사일", who));
+            CheckDate(e.EndDate, L.F("{0} 퇴사일", who));
+            CheckDate(e.ProbationEndDate, L.F("{0} 수습 종료일", who));
+            CheckDate(e.ContractEndDate, L.F("{0} 계약 종료일", who));
             if (e.MonthlySalary < 0)
             {
-                problems.Add($"{who}: 월 급여가 음수입니다");
+                problems.Add(L.F("{0}: 월 급여가 음수입니다", who));
             }
+
+            e.TeamId = e.TeamId is { } team && teamIds.Contains(team) ? team : null;
         }
 
         foreach (var c in data.Contractors)
@@ -493,38 +548,40 @@ public sealed class JsonDataStore
             c.Contact ??= "";
             c.ContractFilePath ??= "";
             c.Notes ??= "";
-            CheckDate(c.ContractSignedDate, $"외주처 '{c.Name}' 계약일");
+            CheckDate(c.ContractSignedDate, L.F("외주처 '{0}' 계약일", c.Name));
         }
 
         foreach (var o in data.Orders)
         {
             o.Title ??= "";
             o.Notes ??= "";
-            var what = $"발주 '{o.Title}'";
+            var what = L.F("발주 '{0}'", o.Title);
             if (o.OrderDate == default)
             {
-                problems.Add($"{what}: 발주일이 없습니다");
+                problems.Add(L.F("{0}: 발주일이 없습니다", what));
             }
 
-            CheckDate(o.OrderDate, $"{what} 발주일");
-            CheckDate(o.DueDate, $"{what} 마감일");
-            CheckDate(o.AcceptedDate, $"{what} 검수일");
-            CheckDate(o.PaidDate, $"{what} 지급일");
+            CheckDate(o.OrderDate, L.F("{0} 발주일", what));
+            CheckDate(o.DueDate, L.F("{0} 마감일", what));
+            CheckDate(o.AcceptedDate, L.F("{0} 검수일", what));
+            CheckDate(o.PaidDate, L.F("{0} 지급일", what));
             if (o.Amount < 0)
             {
-                problems.Add($"{what}: 금액이 음수입니다");
+                problems.Add(L.F("{0}: 금액이 음수입니다", what));
             }
 
             if (o.Payment is { } p && (p.Kind is { } kind && !Enum.IsDefined(kind)))
             {
                 p.Kind = null;
             }
+
+            o.ProjectId = Project(o.ProjectId);
         }
 
         foreach (var c in data.CashSnapshots)
         {
             c.Note ??= "";
-            CheckDate(c.Date, "현금 잔고 기록");
+            CheckDate(c.Date, L.T("현금 잔고 기록"));
         }
 
         foreach (var r in data.Revenues)
@@ -533,28 +590,227 @@ public sealed class JsonDataStore
             r.Note ??= "";
             if (r.Year is < 2000 or > 2100 || r.Month is < 1 or > 12)
             {
-                problems.Add($"매출 기록 '{r.Source}': 연·월이 올바르지 않습니다 ({r.Year}-{r.Month})");
+                problems.Add(L.F("매출 기록 '{0}': 연·월이 올바르지 않습니다 ({1}-{2})", r.Source, r.Year, r.Month));
             }
+
+            r.ProjectId = Project(r.ProjectId);
         }
 
         foreach (var x in data.Expenses)
         {
             x.Name ??= "";
             x.Note ??= "";
+            if (!Enum.IsDefined(x.Category))
+            {
+                x.Category = ExpenseCategory.Other;
+            }
+
+            CheckDate(x.StartDate, L.F("고정비 '{0}' 시작일", x.Name));
+            CheckDate(x.EndDate, L.F("고정비 '{0}' 끝난 날", x.Name));
+            if (x.MonthlyAmount < 0)
+            {
+                problems.Add(L.F("고정비 '{0}': 금액이 음수입니다", x.Name));
+            }
+
+            x.ProjectId = Project(x.ProjectId);
+        }
+
+        foreach (var p in data.Projects)
+        {
+            p.Name ??= "";
+            p.Platforms ??= "";
+            p.Note ??= "";
+            if (!Enum.IsDefined(p.Stage))
+            {
+                p.Stage = ProjectStage.Development;
+            }
+
+            if (!Enum.IsDefined(p.Engine))
+            {
+                p.Engine = GameEngine.Other;
+            }
+
+            CheckDate(p.StartDate, L.F("프로젝트 '{0}' 시작일", p.Name));
+            CheckDate(p.LaunchDate, L.F("프로젝트 '{0}' 출시일", p.Name));
+            if (p.LegacyBudget is < 0)
+            {
+                problems.Add(L.F("프로젝트 '{0}': 예산이 음수입니다", p.Name));
+            }
+
+            if (p.MonthlyBudget is < 0)
+            {
+                problems.Add(L.F("프로젝트 '{0}': 월 예산이 음수입니다", p.Name));
+            }
+
+            if (p.MonthlyBudget == 0)
+            {
+                p.MonthlyBudget = null;
+            }
+
+            // 형식 2·3의 '총예산'은 회사 현금에서 배정한 자금으로 옮깁니다.
+            if (p.LegacyBudget is { } budget && budget > 0)
+            {
+                data.CapitalAllocations.Add(new CapitalAllocation
+                {
+                    ProjectId = p.Id,
+                    Date = p.StartDate ?? data.Settings.FoundedDate ?? DateOnly.FromDateTime(DateTime.Today),
+                    Amount = budget,
+                    Note = L.T("이전 버전의 '총예산'에서 옮김"),
+                });
+            }
+
+            p.LegacyBudget = null;
+        }
+
+        foreach (var t in data.Teams)
+        {
+            t.Name ??= "";
+            t.Note ??= "";
+            t.LeadId = Employee(t.LeadId);
+        }
+
+        // 투입: 직원·프로젝트가 없어진 줄은 뺍니다. 비율은 0~100으로 맞춥니다.
+        data.Assignments = data.Assignments
+            .Where(a => employeeIds.Contains(a.EmployeeId) && projectIds.Contains(a.ProjectId))
+            .ToList();
+        foreach (var a in data.Assignments)
+        {
+            a.Percent = Math.Clamp(a.Percent, 0, 100);
+            CheckDate(a.StartDate, L.T("인력 투입 시작일"));
+            CheckDate(a.EndDate, L.T("인력 투입 종료일"));
+        }
+
+        foreach (var t in data.Tasks)
+        {
+            t.Title ??= "";
+            t.Note ??= "";
+            if (!Enum.IsDefined(t.Status))
+            {
+                t.Status = WorkStatus.Todo;
+            }
+
+            CheckDate(t.DueDate, L.F("할 일 '{0}' 마감일", t.Title));
+            CheckDate(t.DoneDate, L.F("할 일 '{0}' 완료일", t.Title));
+            t.AssigneeId = Employee(t.AssigneeId);
+            t.ProjectId = Project(t.ProjectId);
+        }
+
+        foreach (var x in data.Spendings)
+        {
+            x.Title ??= "";
+            x.Note ??= "";
+            if (!Enum.IsDefined(x.Category))
+            {
+                x.Category = ExpenseCategory.Other;
+            }
+
+            if (x.Date == default)
+            {
+                problems.Add(L.F("지출 '{0}': 날짜가 없습니다", x.Title));
+            }
+            else
+            {
+                CheckDate(x.Date, L.F("지출 '{0}'", x.Title));
+            }
+            if (x.Amount < 0)
+            {
+                problems.Add(L.F("지출 '{0}': 금액이 음수입니다", x.Title));
+            }
+
+            x.ProjectId = Project(x.ProjectId);
         }
 
         foreach (var r in data.Reminders)
         {
             r.Title ??= "";
             r.Note ??= "";
-            CheckDate(r.Date, $"메모 '{r.Title}'");
+            CheckDate(r.Date, L.F("메모 '{0}'", r.Title));
+        }
+
+        // ── 자원 배정 ──
+        foreach (var f in data.FundingSources)
+        {
+            f.Name ??= "";
+            f.Note ??= "";
+            if (!Enum.IsDefined(f.Kind))
+            {
+                f.Kind = FundingKind.Other;
+            }
+
+            if (f.ReceivedDate == default)
+            {
+                problems.Add(L.F("자금 출처 '{0}': 들어온 날이 없습니다", f.Name));
+            }
+            else
+            {
+                CheckDate(f.ReceivedDate, L.F("자금 출처 '{0}'", f.Name));
+            }
+
+            CheckDate(f.UseBy, L.F("자금 출처 '{0}' 사용 기한", f.Name));
+            if (f.Amount < 0)
+            {
+                problems.Add(L.F("자금 출처 '{0}': 금액이 음수입니다", f.Name));
+            }
+        }
+
+        var sourceIds = data.FundingSources.Select(f => f.Id).ToHashSet();
+        data.CapitalAllocations = data.CapitalAllocations.Where(a => projectIds.Contains(a.ProjectId)).ToList();
+        foreach (var a in data.CapitalAllocations)
+        {
+            a.Note ??= "";
+            a.SourceId = a.SourceId is { } source && sourceIds.Contains(source) ? source : null;
+            if (a.Date == default)
+            {
+                problems.Add(L.T("자금 배정: 날짜가 없습니다"));
+            }
+            else
+            {
+                CheckDate(a.Date, L.T("자금 배정"));
+            }
+        }
+
+        var contractorIds = data.Contractors.Select(c => c.Id).ToHashSet();
+        data.ContractorAssignments = data.ContractorAssignments
+            .Where(a => contractorIds.Contains(a.ContractorId) && projectIds.Contains(a.ProjectId))
+            .GroupBy(a => (a.ContractorId, a.ProjectId))
+            .Select(g => g.First())
+            .ToList();
+        foreach (var a in data.ContractorAssignments)
+        {
+            a.Role ??= "";
+        }
+
+        foreach (var g in data.Gear)
+        {
+            g.Name ??= "";
+            g.Note ??= "";
+            if (!Enum.IsDefined(g.Kind))
+            {
+                g.Kind = GearKind.Other;
+            }
+
+            if (g.Quantity < 0)
+            {
+                problems.Add(L.F("장비·좌석 '{0}': 수량이 음수입니다", g.Name));
+            }
+
+            CheckDate(g.AcquiredDate, L.F("장비·좌석 '{0}' 산 날", g.Name));
+            CheckDate(g.RenewalDate, L.F("장비·좌석 '{0}' 갱신일", g.Name));
+        }
+
+        var gearIds = data.Gear.Select(g => g.Id).ToHashSet();
+        data.GearAllocations = data.GearAllocations.Where(a => gearIds.Contains(a.GearId) && projectIds.Contains(a.ProjectId)).ToList();
+        foreach (var a in data.GearAllocations)
+        {
+            a.Quantity = Math.Max(1, a.Quantity);
+            a.EmployeeId = Employee(a.EmployeeId);
         }
 
         if (problems.Count > 0)
         {
             var shown = string.Join(Environment.NewLine, problems.Take(8).Select(p => "· " + p));
-            var more = problems.Count > 8 ? $"{Environment.NewLine}· 외 {problems.Count - 8}건" : "";
-            throw new DataLoadException($"데이터에 쓸 수 없는 값이 있습니다.{Environment.NewLine}{shown}{more}");
+            var more = problems.Count > 8 ? L.F("{0}· 외 {1}건", Environment.NewLine, problems.Count - 8) : "";
+            throw new DataLoadException(L.F("데이터에 쓸 수 없는 값이 있습니다.{0}{1}{2}", Environment.NewLine, shown, more));
         }
 
         data.SchemaVersion = StudioData.CurrentSchemaVersion;

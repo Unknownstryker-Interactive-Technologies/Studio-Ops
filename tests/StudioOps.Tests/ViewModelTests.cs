@@ -379,12 +379,12 @@ public static class ViewModelTests
         dialogs.OpenPath = backupPath;
         main.Files.RestoreBackupCommand.Execute(null);
 
-        Assert.Equal(3, session.Data.Employees.Count);
+        Assert.Equal(4, session.Data.Employees.Count);
         Assert.Equal("예시 스튜디오", main.CompanyName);
         Assert.True(StudioFile.SamePath(path, session.DataFilePath), "되살리기는 지금 파일의 내용만 바꿈");
         Assert.True(Directory.GetFiles(session.BackupDirectory).Length >= 1, "되살리기 전 내용이 백업됨");
         Assert.Contains("백업에서 되살림", main.StatusText);
-        Assert.Equal(3, new JsonDataStore(path, session.Paths.BackupRoot).Load().Employees.Count);
+        Assert.Equal(4, new JsonDataStore(path, session.Paths.BackupRoot).Load().Employees.Count);
     }
 
     [Test]
@@ -401,7 +401,7 @@ public static class ViewModelTests
         Assert.True(main.CurrentPage is FinanceViewModel);
         main.NavigateCommand.Execute("nope");
         Assert.True(main.CurrentPage is FinanceViewModel);
-        Assert.Equal(9, main.NavItems.Count);
+        Assert.Equal(11, main.NavItems.Count);
     }
 
     [Test]
@@ -415,7 +415,7 @@ public static class ViewModelTests
         var text = Assert.NotNull(dialogs.Clipboard);
         Assert.Contains("# 인디 게임 스튜디오 운영 현황 (2026-10-10 기준)", text);
         Assert.Contains("## 자금", text);
-        Assert.Contains("재직 직원 3명", text);
+        Assert.Contains("재직 직원 4명", text);
         Assert.Contains("근로자성 점검: 높음 1", text);
         Assert.Contains("원천세 신고·납부", text);
         foreach (var name in data.Employees.Select(e => e.Name).Concat(data.Contractors.Select(c => c.Name)))

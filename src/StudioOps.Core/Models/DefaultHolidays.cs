@@ -2,6 +2,7 @@ namespace StudioOps.Core.Models;
 
 /// <summary>
 /// 기본 공휴일(2026–2027, 대체공휴일 포함). 임시공휴일이 새로 지정되면 설정에서 추가하세요.
+/// 파일에는 늘 한국어 이름으로 저장하고, 화면에는 <see cref="DisplayName"/>으로 화면 언어에 맞춰 보여 줍니다.
 /// </summary>
 public static class DefaultHolidays
 {
@@ -67,6 +68,16 @@ public static class DefaultHolidays
     /// <summary>기본 목록에 있는 날짜인지(오래된 파일을 읽을 때 법정 공휴일 표시를 되살리는 데 씁니다).</summary>
     public static bool IsBuiltIn(DateOnly date) => BuiltInDates.Contains(date);
 
+    /// <summary>기본 목록의 공휴일 이름(번역표 점검용).</summary>
+    public static IReadOnlyList<string> BuiltInNames { get; } = Korea.Select(h => h.Name).Distinct().ToList();
+
+    /// <summary>화면에 보일 이름: 기본 목록과 날짜·이름이 같은 공휴일은 화면 언어로, 직접 넣은 휴일은 넣은 그대로.</summary>
+    public static string DisplayName(Holiday holiday) =>
+        BuiltIn.Contains((holiday.Date, holiday.Name)) ? L.T(holiday.Name) : holiday.Name;
+
     private static readonly HashSet<DateOnly> BuiltInDates =
         Korea.Select(h => DateOnly.ParseExact(h.Date, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)).ToHashSet();
+
+    private static readonly HashSet<(DateOnly, string)> BuiltIn =
+        Korea.Select(h => (DateOnly.ParseExact(h.Date, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), h.Name)).ToHashSet();
 }

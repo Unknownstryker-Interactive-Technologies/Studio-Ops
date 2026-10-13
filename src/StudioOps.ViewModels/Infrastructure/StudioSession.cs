@@ -11,10 +11,8 @@ namespace StudioOps.ViewModels.Infrastructure;
 /// </summary>
 public sealed class StudioSession
 {
-    private const string ConflictMessage =
-        "이 파일이 다른 곳에서 바뀌었습니다 (다른 PC, 공유 폴더 동기화 등).\n\n" +
-        "[예] 지금 화면의 내용으로 저장합니다. 다른 곳에서 바뀐 내용은 백업 폴더에 남깁니다.\n" +
-        "[아니요] 파일을 다시 불러옵니다. 방금 바꾼 내용은 백업 폴더에 남깁니다.";
+    private static string ConflictMessage =>
+        L.T("이 파일이 다른 곳에서 바뀌었습니다 (다른 PC, 공유 폴더 동기화 등).\n\n[예] 지금 화면의 내용으로 저장합니다. 다른 곳에서 바뀐 내용은 백업 폴더에 남깁니다.\n[아니요] 파일을 다시 불러옵니다. 방금 바꾼 내용은 백업 폴더에 남깁니다.");
 
     private readonly Func<DateOnly> _today;
     private JsonDataStore _store;
@@ -71,6 +69,25 @@ public sealed class StudioSession
 
     public IReadOnlyList<string> RecentFiles => AppState?.RecentFiles ?? Array.Empty<string>();
 
+    /// <summary>지금 화면 언어.</summary>
+    public AppLanguage Language => L.Current;
+
+    /// <summary>
+    /// 화면 언어를 바꾸고 이 PC에 기억합니다(데이터 파일에는 쓰지 않음).
+    /// 화면은 <see cref="L.LanguageChanged"/>를 받아 새 언어로 다시 만듭니다(<see cref="MainViewModel.Recreate"/>).
+    /// </summary>
+    public void ChangeLanguage(AppLanguage language)
+    {
+        if (language == L.Current)
+        {
+            return;
+        }
+
+        AppState?.RememberLanguage(language);
+        LastMessage = "";
+        L.Set(language);
+    }
+
     public DateTime? LastSavedAt { get; private set; }
 
     public string LastMessage { get; private set; } = "";
@@ -96,11 +113,10 @@ public sealed class StudioSession
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                MarkUnsaved("저장하지 못했습니다");
+                MarkUnsaved(L.T("저장하지 못했습니다"));
                 Dialogs.ShowError(
-                    $"저장하지 못했습니다.\n{ex.Message}\n\n파일: {DataFilePath}\n" +
-                    "다른 프로그램이 파일을 쓰고 있지 않은지 확인하세요. [파일] 화면에서 다른 위치에 저장할 수도 있습니다.",
-                    "저장 실패");
+                    L.F("저장하지 못했습니다.\n{0}\n\n파일: {1}\n다른 프로그램이 파일을 쓰고 있지 않은지 확인하세요. [파일] 화면에서 다른 위치에 저장할 수도 있습니다.", ex.Message, DataFilePath),
+                    L.T("저장 실패"));
                 return false;
             }
 
@@ -123,9 +139,9 @@ public sealed class StudioSession
         try
         {
             // 디스크의 지금 파일, 그리고 저장하지 못한 화면 내용이 있으면 그것도 남깁니다.
-            var backedUp = TryBackup(() => _store.BackupNow("되살리기전"))
-                           && (!HasUnsavedChanges || TryBackup(() => _store.BackupData(Data, "되살리기전-저장못한내용")));
-            if (!backedUp && !Dialogs.Confirm("현재 내용을 백업하지 못했습니다.\n그래도 바꿀까요? (지금 내용은 사라집니다)", "백업 실패", defaultNo: true))
+            var backedUp = TryBackup(() => _store.BackupNow(L.T("되살리기전")))
+                           && (!HasUnsavedChanges || TryBackup(() => _store.BackupData(Data, L.T("되살리기전-저장못한내용"))));
+            if (!backedUp && !Dialogs.Confirm(L.T("현재 내용을 백업하지 못했습니다.\n그래도 바꿀까요? (지금 내용은 사라집니다)"), L.T("백업 실패"), defaultNo: true))
             {
                 return false;
             }
@@ -153,7 +169,7 @@ public sealed class StudioSession
             var full = Path.GetFullPath(path);
             if (StudioFile.SamePath(full, DataFilePath) && _store.Exists)
             {
-                Dialogs.ShowInfo($"이미 열려 있는 파일입니다.\n{full}", "파일 열기");
+                Dialogs.ShowInfo(L.F("이미 열려 있는 파일입니다.\n{0}", full), L.T("파일 열기"));
                 return true;
             }
 
@@ -161,10 +177,8 @@ public sealed class StudioSession
             if (Paths.IsBackup(full))
             {
                 return Dialogs.Confirm(
-                           $"백업 폴더의 파일은 바로 열어 쓰지 않습니다.\n{Path.GetFileName(full)}\n\n" +
-                           $"지금 파일({FileName})의 내용을 이 백업으로 되살릴까요?\n" +
-                           "(따로 열어 보고 싶다면 파일을 다른 폴더로 복사한 뒤 여세요.)",
-                           "백업 파일")
+                           L.F("백업 폴더의 파일은 바로 열어 쓰지 않습니다.\n{0}\n\n지금 파일({1})의 내용을 이 백업으로 되살릴까요?\n(따로 열어 보고 싶다면 파일을 다른 폴더로 복사한 뒤 여세요.)", Path.GetFileName(full), FileName),
+                           L.T("백업 파일"))
                        && RestoreFrom(full, alreadyConfirmed: true);
             }
 
@@ -175,18 +189,18 @@ public sealed class StudioSession
 
             if (!File.Exists(full))
             {
-                Dialogs.ShowError($"파일을 찾을 수 없습니다. 옮기거나 지웠을 수 있습니다.\n{full}", "파일 열기");
+                Dialogs.ShowError(L.F("파일을 찾을 수 없습니다. 옮기거나 지웠을 수 있습니다.\n{0}", full), L.T("파일 열기"));
                 return false;
             }
 
             var store = Paths.CreateStore(full);
             if (!TryLoad(store, out var data, out var problem))
             {
-                Dialogs.ShowError($"이 파일을 열 수 없습니다.\n{full}\n\n{problem}", "파일 열기");
+                Dialogs.ShowError(L.F("이 파일을 열 수 없습니다.\n{0}\n\n{1}", full, problem), L.T("파일 열기"));
                 return false;
             }
 
-            SwitchTo(store, data, Paths.IsExample(full) ? "예시 파일 열기" : $"{store.FileName} 열기");
+            SwitchTo(store, data, Paths.IsExample(full) ? L.T("상태§예시 파일 열기") : L.F("{0} 열기", store.FileName));
             return true;
         }
         finally
@@ -202,7 +216,7 @@ public sealed class StudioSession
         try
         {
             var full = Path.GetFullPath(path);
-            if (!CheckWritableLocation(full, "새 파일") || !ConfirmLeaveUnsaved())
+            if (!CheckWritableLocation(full, L.T("새 파일")) || !ConfirmLeaveUnsaved())
             {
                 return false;
             }
@@ -215,11 +229,11 @@ public sealed class StudioSession
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Dialogs.ShowError($"새 파일을 만들지 못했습니다.\n{ex.Message}\n{full}", "새 파일");
+                Dialogs.ShowError(L.F("새 파일을 만들지 못했습니다.\n{0}\n{1}", ex.Message, full), L.T("새 파일"));
                 return false;
             }
 
-            SwitchTo(store, data, "새 파일 만듦");
+            SwitchTo(store, data, L.T("상태§새 파일 만듦"));
             LastSavedAt = DateTime.Now;
             Saved?.Invoke(this, EventArgs.Empty);
             return true;
@@ -249,10 +263,10 @@ public sealed class StudioSession
         var full = Path.GetFullPath(path);
         if (StudioFile.SamePath(full, DataFilePath))
         {
-            return Commit("저장");
+            return Commit(L.T("상태§저장"));
         }
 
-        if (!CheckWritableLocation(full, "다른 이름으로 저장"))
+        if (!CheckWritableLocation(full, L.T("다른 이름으로 저장")))
         {
             return false;
         }
@@ -264,7 +278,7 @@ public sealed class StudioSession
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Dialogs.ShowError($"저장하지 못했습니다.\n{ex.Message}\n{full}", "다른 이름으로 저장");
+            Dialogs.ShowError(L.F("저장하지 못했습니다.\n{0}\n{1}", ex.Message, full), L.T("다른 이름으로 저장"));
             return false;
         }
 
@@ -273,7 +287,7 @@ public sealed class StudioSession
         HasUnsavedChanges = false;
         Remember();
         LastSavedAt = DateTime.Now;
-        LastMessage = "다른 이름으로 저장";
+        LastMessage = L.T("상태§다른 이름으로 저장");
         FileChanged?.Invoke(this, EventArgs.Empty);
         Saved?.Invoke(this, EventArgs.Empty);
         return true;
@@ -298,7 +312,7 @@ public sealed class StudioSession
         var full = Path.GetFullPath(path);
         if (StudioFile.SamePath(full, DataFilePath))
         {
-            return Commit("저장");
+            return Commit(L.T("상태§저장"));
         }
 
         try
@@ -308,7 +322,7 @@ public sealed class StudioSession
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Dialogs.ShowError($"사본을 저장하지 못했습니다.\n{ex.Message}\n{full}", "사본 저장");
+            Dialogs.ShowError(L.F("사본을 저장하지 못했습니다.\n{0}\n{1}", ex.Message, full), L.T("사본 저장"));
             return false;
         }
     }
@@ -339,7 +353,7 @@ public sealed class StudioSession
         }
         catch (DataLoadException ex)
         {
-            Dialogs.ShowError($"이 파일을 읽을 수 없습니다.\n{path}\n\n{ex.Message}", "백업에서 되살리기");
+            Dialogs.ShowError(L.F("이 파일을 읽을 수 없습니다.\n{0}\n\n{1}", path, ex.Message), L.T("백업에서 되살리기"));
             return false;
         }
 
@@ -347,21 +361,19 @@ public sealed class StudioSession
         if (problems.Count > 0)
         {
             Dialogs.ShowError(
-                "이 파일로는 계산이 끝까지 되지 않아 되살리지 않았습니다.\n\n" + string.Join("\n", problems.Take(5)),
-                "백업에서 되살리기");
+                L.T("이 파일로는 계산이 끝까지 되지 않아 되살리지 않았습니다.\n\n") + string.Join("\n", problems.Take(5)),
+                L.T("백업에서 되살리기"));
             return false;
         }
 
         if (!alreadyConfirmed && !Dialogs.Confirm(
-                $"지금 파일({FileName})의 내용을 이 파일의 내용으로 바꿀까요?\n{Path.GetFileName(path)}\n" +
-                $"직원 {restored.Employees.Count}명 · 외주처 {restored.Contractors.Count}곳 · 발주 {restored.Orders.Count}건\n\n" +
-                "지금 내용은 백업 폴더에 먼저 남깁니다.",
-                "백업에서 되살리기"))
+                L.F("지금 파일({0})의 내용을 이 파일의 내용으로 바꿀까요?\n{1}\n직원 {2}명 · 외주처 {3}곳 · 발주 {4}건\n\n지금 내용은 백업 폴더에 먼저 남깁니다.", FileName, Path.GetFileName(path), restored.Employees.Count, restored.Contractors.Count, restored.Orders.Count),
+                L.T("백업에서 되살리기")))
         {
             return false;
         }
 
-        return ReplaceData(restored, "백업에서 되살림");
+        return ReplaceData(restored, L.T("백업에서 되살림"));
     }
 
     /// <summary>예시 파일을 새로 만들어 엽니다. 내 파일은 그대로이고, 최근 파일 목록에도 넣지 않습니다.</summary>
@@ -382,18 +394,18 @@ public sealed class StudioSession
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DataLoadException)
             {
-                Dialogs.ShowError($"예시 파일을 만들지 못했습니다.\n{ex.Message}", "예시 파일");
+                Dialogs.ShowError(L.F("예시 파일을 만들지 못했습니다.\n{0}", ex.Message), L.T("예시 파일"));
                 return false;
             }
 
             var store = Paths.CreateStore(path);
             if (!TryLoad(store, out var data, out var problem))
             {
-                Dialogs.ShowError($"예시 파일을 열지 못했습니다.\n{problem}", "예시 파일");
+                Dialogs.ShowError(L.F("예시 파일을 열지 못했습니다.\n{0}", problem), L.T("예시 파일"));
                 return false;
             }
 
-            SwitchTo(store, data, "예시 파일 열기");
+            SwitchTo(store, data, L.T("예시 파일 열기"));
             return true;
         }
         finally
@@ -416,14 +428,15 @@ public sealed class StudioSession
     }
 
     /// <summary>파일을 디스크에서 다시 읽습니다(다른 곳에서 바뀐 내용 반영). 실패하면 지금 내용을 그대로 둡니다.</summary>
-    public bool Reload(string message = "파일을 다시 불러왔습니다")
+    public bool Reload(string? message = null)
     {
+        message ??= L.T("파일을 다시 불러왔습니다");
         _busy++;
         try
         {
             if (!TryLoad(_store, out var data, out var problem))
             {
-                Dialogs.ShowError($"파일을 다시 불러오지 못했습니다.\n{problem}\n\n지금 화면의 내용은 그대로 둡니다.", "다시 불러오기");
+                Dialogs.ShowError(L.F("파일을 다시 불러오지 못했습니다.\n{0}\n\n지금 화면의 내용은 그대로 둡니다.", problem), L.T("다시 불러오기"));
                 return false;
             }
 
@@ -463,19 +476,17 @@ public sealed class StudioSession
             }
 
             if (Dialogs.Confirm(
-                    "이 파일이 다른 곳에서 바뀌었습니다 (다른 PC, 공유 폴더 동기화 등).\n바뀐 내용을 다시 불러올까요?\n\n" +
-                    "입력하다 만 칸은 비워집니다. [아니요]를 누르면 지금 화면을 그대로 두고(백업 폴더에도 남김), " +
-                    "다음에 저장할 때 어느 쪽을 남길지 묻습니다.",
-                    "파일이 바뀜"))
+                    L.T("이 파일이 다른 곳에서 바뀌었습니다 (다른 PC, 공유 폴더 동기화 등).\n바뀐 내용을 다시 불러올까요?\n\n입력하다 만 칸은 비워집니다. [아니요]를 누르면 지금 화면을 그대로 두고(백업 폴더에도 남김), 다음에 저장할 때 어느 쪽을 남길지 묻습니다."),
+                    L.T("파일이 바뀜")))
             {
                 // 저장하지 못한 내용이 있으면 먼저 백업합니다. 백업하지 못하면 다시 불러오지 않습니다.
-                if (HasUnsavedChanges && !TryBackup(() => _store.BackupData(Data, "불러오기전-저장못한내용")))
+                if (HasUnsavedChanges && !TryBackup(() => _store.BackupData(Data, L.T("불러오기전-저장못한내용"))))
                 {
                     _declinedExternalHash = diskHash;
                     return;
                 }
 
-                if (!Reload("다른 곳에서 바뀐 내용을 불러왔습니다"))
+                if (!Reload(L.T("다른 곳에서 바뀐 내용을 불러왔습니다")))
                 {
                     _declinedExternalHash = diskHash; // 읽을 수 없는 변경은 창을 볼 때마다 다시 묻지 않음
                 }
@@ -483,9 +494,9 @@ public sealed class StudioSession
             else
             {
                 _declinedExternalHash = diskHash;
-                if (!TryBackup(() => _store.BackupData(Data, "불러오지않은내화면")))
+                if (!TryBackup(() => _store.BackupData(Data, L.T("불러오지않은내화면"))))
                 {
-                    MarkUnsaved("지금 화면의 내용이 파일과 다르고 백업도 하지 못했습니다");
+                    MarkUnsaved(L.T("지금 화면의 내용이 파일과 다르고 백업도 하지 못했습니다"));
                 }
             }
         }
@@ -507,9 +518,8 @@ public sealed class StudioSession
         try
         {
             return Dialogs.Confirm(
-                "마지막으로 바꾼 내용을 파일에 저장하지 못했습니다.\n그래도 닫을까요? (저장하지 못한 내용은 사라집니다)\n\n" +
-                "[아니요]를 누르고 [파일 > 다른 이름으로 저장]으로 다른 위치에 저장할 수 있습니다.",
-                "저장하지 못한 내용",
+                L.T("마지막으로 바꾼 내용을 파일에 저장하지 못했습니다.\n그래도 닫을까요? (저장하지 못한 내용은 사라집니다)\n\n[아니요]를 누르고 [파일 > 다른 이름으로 저장]으로 다른 위치에 저장할 수 있습니다."),
+                L.T("저장하지 못한 내용"),
                 defaultNo: true);
         }
         finally
@@ -526,47 +536,46 @@ public sealed class StudioSession
         switch (_store.CheckExternalChange(out var diskHash))
         {
             case ExternalChange.Modified:
-                if (Dialogs.Confirm(ConflictMessage, "파일이 다른 곳에서 바뀜"))
+                if (Dialogs.Confirm(ConflictMessage, L.T("파일이 다른 곳에서 바뀜")))
                 {
-                    if (TryBackup(() => _store.BackupNow("다른곳에서바뀐내용"))
+                    if (TryBackup(() => _store.BackupNow(L.T("다른곳에서바뀐내용")))
                         || Dialogs.Confirm(
-                            "다른 곳에서 바뀐 내용을 백업하지 못했습니다.\n그래도 덮어쓸까요? (그 내용은 사라집니다)", "백업 실패", defaultNo: true))
+                            L.T("다른 곳에서 바뀐 내용을 백업하지 못했습니다.\n그래도 덮어쓸까요? (그 내용은 사라집니다)"), L.T("백업 실패"), defaultNo: true))
                     {
                         return true;
                     }
 
-                    NotSaved(diskHash, "저장하지 않았습니다 — 파일이 다른 곳에서 바뀜");
+                    NotSaved(diskHash, L.T("저장하지 않았습니다 — 파일이 다른 곳에서 바뀜"));
                     return false;
                 }
 
-                if (!TryBackup(() => _store.BackupData(Data, "내가바꾼내용"))
+                if (!TryBackup(() => _store.BackupData(Data, L.T("내가바꾼내용")))
                     && !Dialogs.Confirm(
-                        "방금 바꾼 내용을 백업하지 못했습니다.\n그래도 파일을 다시 불러올까요? (방금 바꾼 내용은 사라집니다)", "백업 실패", defaultNo: true))
+                        L.T("방금 바꾼 내용을 백업하지 못했습니다.\n그래도 파일을 다시 불러올까요? (방금 바꾼 내용은 사라집니다)"), L.T("백업 실패"), defaultNo: true))
                 {
-                    NotSaved(diskHash, "저장하지 않았습니다 — 파일이 다른 곳에서 바뀜");
+                    NotSaved(diskHash, L.T("저장하지 않았습니다 — 파일이 다른 곳에서 바뀜"));
                     return false;
                 }
 
-                if (!Reload("다른 곳에서 바뀐 내용을 불러왔습니다 (내 변경은 백업 폴더에)"))
+                if (!Reload(L.T("다른 곳에서 바뀐 내용을 불러왔습니다 (내 변경은 백업 폴더에)")))
                 {
-                    NotSaved(diskHash, "저장하지 않았습니다 — 파일을 다시 불러오지 못함");
+                    NotSaved(diskHash, L.T("저장하지 않았습니다 — 파일을 다시 불러오지 못함"));
                 }
 
                 return false;
 
             case ExternalChange.Missing:
                 if (Dialogs.Confirm(
-                        $"파일을 찾을 수 없습니다. 옮기거나 지웠을 수 있습니다.\n{DataFilePath}\n\n" +
-                        "[예] 이 위치에 다시 만들어 저장합니다.\n[아니요] 저장할 위치를 직접 고릅니다.",
-                        "파일 없음"))
+                        L.F("파일을 찾을 수 없습니다. 옮기거나 지웠을 수 있습니다.\n{0}\n\n[예] 이 위치에 다시 만들어 저장합니다.\n[아니요] 저장할 위치를 직접 고릅니다.", DataFilePath),
+                        L.T("파일 없음")))
                 {
                     return true;
                 }
 
-                var target = Dialogs.PickSaveFile("저장할 위치 고르기", FileName, StudioFile.SaveFilter, Paths.DocumentsFolder);
-                if (target is null || !CheckWritableLocation(target, "저장"))
+                var target = Dialogs.PickSaveFile(L.T("저장할 위치 고르기"), FileName, StudioFile.SaveFilter, Paths.DocumentsFolder);
+                if (target is null || !CheckWritableLocation(target, L.T("저장")))
                 {
-                    MarkUnsaved("저장하지 않았습니다");
+                    MarkUnsaved(L.T("저장하지 않았습니다"));
                     return false;
                 }
 
@@ -588,7 +597,7 @@ public sealed class StudioSession
         problem = "";
         if (!store.Exists)
         {
-            problem = "파일을 찾을 수 없습니다. 옮기거나 지웠을 수 있습니다.";
+            problem = L.T("파일을 찾을 수 없습니다. 옮기거나 지웠을 수 있습니다.");
             return false;
         }
 
@@ -598,7 +607,7 @@ public sealed class StudioSession
             data = store.Load(loaded =>
             {
                 var issues = StudioDataValidator.Check(loaded, today);
-                return issues.Count == 0 ? null : "이 파일로는 계산을 끝까지 할 수 없습니다.\n" + string.Join("\n", issues.Take(5));
+                return issues.Count == 0 ? null : L.T("이 파일로는 계산을 끝까지 할 수 없습니다.\n") + string.Join("\n", issues.Take(5));
             });
             return true;
         }
@@ -657,15 +666,15 @@ public sealed class StudioSession
             return true;
         }
 
-        Dialogs.ShowError("백업 폴더에는 작업 파일을 둘 수 없습니다. 다른 폴더(예: 문서)를 고르세요.", title);
+        Dialogs.ShowError(L.T("백업 폴더에는 작업 파일을 둘 수 없습니다. 다른 폴더(예: 문서)를 고르세요."), title);
         return false;
     }
 
     private bool ConfirmLeaveUnsaved() =>
         !HasUnsavedChanges
         || Dialogs.Confirm(
-            "마지막으로 바꾼 내용을 파일에 저장하지 못했습니다. 그래도 다른 파일로 넘어갈까요?\n(저장하지 못한 내용은 사라집니다)",
-            "저장하지 못한 내용",
+            L.T("마지막으로 바꾼 내용을 파일에 저장하지 못했습니다. 그래도 다른 파일로 넘어갈까요?\n(저장하지 못한 내용은 사라집니다)"),
+            L.T("저장하지 못한 내용"),
             defaultNo: true);
 
     /// <summary>백업을 시도합니다. 실패하면 알리고 false.</summary>
@@ -678,7 +687,7 @@ public sealed class StudioSession
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Dialogs.ShowError($"백업 폴더에 남기지 못했습니다.\n{ex.Message}", "백업 실패");
+            Dialogs.ShowError(L.F("백업 폴더에 남기지 못했습니다.\n{0}", ex.Message), L.T("백업 실패"));
             return false;
         }
     }

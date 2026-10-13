@@ -68,17 +68,17 @@ public static class HiringGateEvaluator
 
             var passed = threshold > 0 && consecutive >= months;
             gates.Add(new GateResult(
-                "외주비가 정규직 비용을 넘어섬",
+                L.T("외주비가 정규직 비용을 넘어섬"),
                 passed,
-                $"{DisplayNames.Of(category)} 외주비가 기준(월 {Money(threshold)} = 정규직 총비용의 {settings.OutsourcingCostRatioThreshold:P0}) " +
-                $"이상인 달이 최근 {consecutive}개월 연속 (필요: {months}개월)."));
+                L.F("{0} 외주비가 기준(월 {1} = 정규직 총비용의 {2:P0}) 이상인 달이 최근 {3}개월 연속 (필요: {4}개월).",
+                    DisplayNames.Of(category), Money(threshold), settings.OutsourcingCostRatioThreshold, consecutive, months)));
         }
         else
         {
             gates.Add(new GateResult(
-                "외주비가 정규직 비용을 넘어섬",
+                L.T("외주비가 정규직 비용을 넘어섬"),
                 false,
-                "관련 외주 분야를 고르면 실제 발주 기록으로 계산합니다. 외주로 맡겨 본 적 없는 직무라면 먼저 외주로 수요를 확인하세요."));
+                L.T("관련 외주 분야를 고르면 실제 발주 기록으로 계산합니다. 외주로 맡겨 본 적 없는 직무라면 먼저 외주로 수요를 확인하세요.")));
         }
 
         return new HiringEvaluation(
@@ -87,19 +87,19 @@ public static class HiringGateEvaluator
 
     private static GateResult RunwayGate(FinanceSummary finance, decimal burnAfter, decimal? runwayAfter, StudioSettings settings)
     {
-        const string title = "매출 0 가정 런웨이";
+        var title = L.T("매출 0 가정 런웨이");
         if (finance.Cash is not { } cash)
         {
-            return new GateResult(title, false, "현금 잔고 기록이 없습니다. 자금 화면에서 잔고를 먼저 입력하세요.");
+            return new GateResult(title, false, L.T("현금 잔고 기록이 없습니다. 자금 화면에서 잔고를 먼저 입력하세요."));
         }
 
         var required = burnAfter * settings.MinRunwayMonths;
         var passed = runwayAfter is null || runwayAfter >= settings.MinRunwayMonths;
-        var runwayText = runwayAfter is null ? "제한 없음" : $"{runwayAfter:0.#}개월";
-        var detail = $"채용 후 월 소진액 {Money(burnAfter)}, 매출이 0이어도 {runwayText} 버팁니다 (기준 {settings.MinRunwayMonths}개월).";
+        var runwayText = runwayAfter is null ? L.T("제한 없음") : L.F("{0:0.#}개월", runwayAfter);
+        var detail = L.F("채용 후 월 소진액 {0}, 매출이 0이어도 {1} 버팁니다 (기준 {2}개월).", Money(burnAfter), runwayText, settings.MinRunwayMonths);
         if (!passed)
         {
-            detail += $" 기준을 채우려면 현금 {Money(required)}이 필요해 {Money(required - cash)} 부족합니다.";
+            detail += L.F(" 기준을 채우려면 현금 {0}이 필요해 {1} 부족합니다.", Money(required), Money(required - cash));
         }
 
         return new GateResult(title, passed, detail);
@@ -107,22 +107,22 @@ public static class HiringGateEvaluator
 
     private static GateResult BottleneckGate(HiringInput input, StudioSettings settings)
     {
-        const string title = "반복되는 병목";
+        var title = L.T("반복되는 병목");
         var enoughMonths = input.BottleneckMonths >= settings.MinBottleneckMonths;
         var passed = enoughMonths && input.CannotSolveWithOutsourcingOrTools;
 
         string detail;
         if (passed)
         {
-            detail = $"같은 병목이 {input.BottleneckMonths}개월째 이어졌고 외주·툴로 해결되지 않습니다.";
+            detail = L.F("같은 병목이 {0}개월째 이어졌고 외주·툴로 해결되지 않습니다.", input.BottleneckMonths);
         }
         else if (!enoughMonths)
         {
-            detail = $"병목이 {input.BottleneckMonths}개월째입니다. {settings.MinBottleneckMonths}개월 이상 반복되는지 지켜보세요.";
+            detail = L.F("병목이 {0}개월째입니다. {1}개월 이상 반복되는지 지켜보세요.", input.BottleneckMonths, settings.MinBottleneckMonths);
         }
         else
         {
-            detail = "외주나 툴(자동화·LLM)로 먼저 풀 수 있는지 확인하세요. 풀리지 않을 때 정규직을 고려합니다.";
+            detail = L.T("외주나 툴(자동화·LLM)로 먼저 풀 수 있는지 확인하세요. 풀리지 않을 때 정규직을 고려합니다.");
         }
 
         return new GateResult(title, passed, detail);
@@ -137,23 +137,23 @@ public static class HiringGateEvaluator
 
         if (activeNow < HeadcountCalculator.Threshold && after >= HeadcountCalculator.Threshold)
         {
-            notes.Add($"채용하면 재직 인원이 {after}명이 되어 5인 이상 사업장이 될 수 있습니다. " +
-                      "연차휴가, 연장·야간·휴일 가산수당, 해고 제한과 부당해고 구제신청이 적용됩니다.");
+            notes.Add(L.F("채용하면 재직 인원이 {0}명이 되어 5인 이상 사업장이 될 수 있습니다. ", after) +
+                      L.T("연차휴가, 연장·야간·휴일 가산수당, 해고 제한과 부당해고 구제신청이 적용됩니다."));
         }
         else if (activeNow >= HeadcountCalculator.Threshold)
         {
-            notes.Add($"이미 재직 인원이 {activeNow}명입니다. 5인 이상 사업장 기준(연차·가산수당·해고 제한)으로 운영하세요.");
+            notes.Add(L.F("이미 재직 인원이 {0}명입니다. 5인 이상 사업장 기준(연차·가산수당·해고 제한)으로 운영하세요.", activeNow));
         }
 
         if (input.MonthlySalary > 0 && input.MonthlySalary < settings.DurunuriMonthlyWageLimit && after < 10)
         {
-            notes.Add($"월보수 {Money(settings.DurunuriMonthlyWageLimit)} 미만이라 두루누리 지원 대상일 수 있습니다 " +
-                      "(10인 미만 사업장 신규 가입자의 국민연금·고용보험료 80%, 최대 36개월 — 신규 가입 등 요건 확인).");
+            notes.Add(L.F("월보수 {0} 미만이라 두루누리 지원 대상일 수 있습니다 ", Money(settings.DurunuriMonthlyWageLimit)) +
+                      L.T("(10인 미만 사업장 신규 가입자의 국민연금·고용보험료 80%, 최대 36개월 — 신규 가입 등 요건 확인)."));
         }
 
-        notes.Add("수습 3개월을 두고 평가 기준과 기록을 남기세요. 수습 후 본채용을 거절할 때도 합리적인 이유가 있어야 합니다.");
+        notes.Add(L.T("수습 3개월을 두고 평가 기준과 기록을 남기세요. 수습 후 본채용을 거절할 때도 합리적인 이유가 있어야 합니다."));
         return notes;
     }
 
-    private static string Money(decimal value) => $"{value:#,0}원";
+    private static string Money(decimal value) => L.F("{0:#,0}원", value);
 }

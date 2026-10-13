@@ -1,0 +1,1290 @@
+{
+  "format": "StudioOps",
+  "schemaVersion": 4,
+  "settings": {
+    "companyName": "Example Studio",
+    "foundedDate": "2025-08-10",
+    "operatingDays": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday"
+    ],
+    "holidays": [
+      {
+        "date": "2026-01-01",
+        "name": "신정",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-02-16",
+        "name": "설날 연휴",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-02-17",
+        "name": "설날",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-02-18",
+        "name": "설날 연휴",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-03-01",
+        "name": "삼일절",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-03-02",
+        "name": "대체공휴일(삼일절)",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-05-01",
+        "name": "근로자의 날(노동절)",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-05-05",
+        "name": "어린이날",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-05-24",
+        "name": "부처님오신날",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-05-25",
+        "name": "대체공휴일(부처님오신날)",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-06-03",
+        "name": "전국동시지방선거",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-06-06",
+        "name": "현충일",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-07-17",
+        "name": "제헌절",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-08-15",
+        "name": "광복절",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-08-17",
+        "name": "대체공휴일(광복절)",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-09-24",
+        "name": "추석 연휴",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-09-25",
+        "name": "추석",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-09-26",
+        "name": "추석 연휴",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-10-03",
+        "name": "개천절",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-10-05",
+        "name": "대체공휴일(개천절)",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-10-09",
+        "name": "한글날",
+        "isStatutory": true
+      },
+      {
+        "date": "2026-12-25",
+        "name": "성탄절",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-01-01",
+        "name": "신정",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-02-06",
+        "name": "설날 연휴",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-02-07",
+        "name": "설날",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-02-08",
+        "name": "설날 연휴",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-02-09",
+        "name": "대체공휴일(설날)",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-03-01",
+        "name": "삼일절",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-05-01",
+        "name": "근로자의 날(노동절)",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-05-03",
+        "name": "대체공휴일(노동절)",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-05-05",
+        "name": "어린이날",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-05-13",
+        "name": "부처님오신날",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-06-06",
+        "name": "현충일",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-07-17",
+        "name": "제헌절",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-07-19",
+        "name": "대체공휴일(제헌절)",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-08-15",
+        "name": "광복절",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-08-16",
+        "name": "대체공휴일(광복절)",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-09-14",
+        "name": "추석 연휴",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-09-15",
+        "name": "추석",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-09-16",
+        "name": "추석 연휴",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-10-03",
+        "name": "개천절",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-10-04",
+        "name": "대체공휴일(개천절)",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-10-09",
+        "name": "한글날",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-10-11",
+        "name": "대체공휴일(한글날)",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-12-25",
+        "name": "성탄절",
+        "isStatutory": true
+      },
+      {
+        "date": "2027-12-27",
+        "name": "대체공휴일(성탄절)",
+        "isStatutory": true
+      }
+    ],
+    "payDay": 25,
+    "employerInsuranceRate": 0.109,
+    "severanceAccrualRate": 0.0833,
+    "businessIncomeTaxRate": 0.03,
+    "localIncomeTaxRatio": 0.1,
+    "vatRate": 0.1,
+    "semiAnnualWithholding": false,
+    "minRunwayMonths": 18,
+    "minBottleneckMonths": 2,
+    "outsourcingCostRatioThreshold": 0.6,
+    "outsourcingConsecutiveMonths": 6,
+    "minimumHourlyWage": 10320,
+    "durunuriMonthlyWageLimit": 2700000,
+    "alertWindowDays": 30,
+    "unpaidAlertDays": 14
+  },
+  "employees": [
+    {
+      "id": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "name": "Alex Kim",
+      "role": "Client programmer",
+      "type": "Regular",
+      "startDate": "2025-11-10",
+      "endDate": null,
+      "probationEndDate": null,
+      "contractEndDate": null,
+      "monthlySalary": 3600000,
+      "teamId": "86bcbc22-08eb-73a4-bf4d-ad070ff30c59",
+      "notes": ""
+    },
+    {
+      "id": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "name": "Mina Lee",
+      "role": "Art lead",
+      "type": "Regular",
+      "startDate": "2026-04-10",
+      "endDate": null,
+      "probationEndDate": null,
+      "contractEndDate": null,
+      "monthlySalary": 3800000,
+      "teamId": "ed9df1cd-16b3-73c3-23cb-b0421eaf6bde",
+      "notes": ""
+    },
+    {
+      "id": "be19e302-fce4-4859-bca9-021c19df37b9",
+      "name": "Jun Park",
+      "role": "Gameplay programmer",
+      "type": "Regular",
+      "startDate": "2026-08-11",
+      "endDate": null,
+      "probationEndDate": "2026-11-09",
+      "contractEndDate": null,
+      "monthlySalary": 2600000,
+      "teamId": "86bcbc22-08eb-73a4-bf4d-ad070ff30c59",
+      "notes": ""
+    },
+    {
+      "id": "d7001a72-24ae-6935-191b-84f4ef602b83",
+      "name": "Sora Han",
+      "role": "3D artist",
+      "type": "Regular",
+      "startDate": "2026-07-01",
+      "endDate": null,
+      "probationEndDate": null,
+      "contractEndDate": null,
+      "monthlySalary": 3000000,
+      "teamId": "ed9df1cd-16b3-73c3-23cb-b0421eaf6bde",
+      "notes": ""
+    }
+  ],
+  "contractors": [
+    {
+      "id": "5ab83194-923a-4f94-b2c1-619248d00e21",
+      "name": "Ani Choi",
+      "category": "Animation",
+      "kind": "Individual",
+      "vatApplicable": true,
+      "contact": "anim@example.com",
+      "contractSignedDate": "2026-03-10",
+      "contractFilePath": "",
+      "rightsIncludeDerivativeWorks": true,
+      "deliverableBasedScope": true,
+      "workerStatusFlags": [],
+      "notes": "",
+      "archived": false
+    },
+    {
+      "id": "04666a2e-9189-4158-a48d-b14349a49945",
+      "name": "Sound Lab",
+      "category": "Sound",
+      "kind": "Business",
+      "vatApplicable": true,
+      "contact": "sound@example.com",
+      "contractSignedDate": "2026-07-10",
+      "contractFilePath": "",
+      "rightsIncludeDerivativeWorks": false,
+      "deliverableBasedScope": true,
+      "workerStatusFlags": [],
+      "notes": "",
+      "archived": false
+    },
+    {
+      "id": "3851bdef-75e3-4795-99cd-56c48be626a6",
+      "name": "Yui Jung",
+      "category": "Art",
+      "kind": "Individual",
+      "vatApplicable": true,
+      "contact": "ui@example.com",
+      "contractSignedDate": null,
+      "contractFilePath": "",
+      "rightsIncludeDerivativeWorks": false,
+      "deliverableBasedScope": false,
+      "workerStatusFlags": [
+        "fixed-hours",
+        "supervision",
+        "company-tools",
+        "long-term"
+      ],
+      "notes": "Comes in at 10 a.m. daily and takes work orders over the company messenger — check employee status",
+      "archived": false
+    }
+  ],
+  "orders": [
+    {
+      "id": "16576e50-8426-4777-a9b1-ec683a34ffa3",
+      "contractorId": "5ab83194-923a-4f94-b2c1-619248d00e21",
+      "title": "Character animation set 1",
+      "orderDate": "2026-04-03",
+      "dueDate": "2026-04-20",
+      "amount": 2400000,
+      "status": "Paid",
+      "acceptedDate": "2026-04-21",
+      "paidDate": "2026-04-25",
+      "payment": {
+        "kind": "Individual",
+        "gross": 2400000,
+        "incomeTax": 72000,
+        "localIncomeTax": 7200,
+        "vat": 0,
+        "netPayable": 2320800
+      },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "notes": ""
+    },
+    {
+      "id": "1ce81c6c-4168-4da9-8989-81a1fbb76246",
+      "contractorId": "5ab83194-923a-4f94-b2c1-619248d00e21",
+      "title": "Character animation set 2",
+      "orderDate": "2026-05-03",
+      "dueDate": "2026-05-20",
+      "amount": 2400000,
+      "status": "Paid",
+      "acceptedDate": "2026-05-21",
+      "paidDate": "2026-05-25",
+      "payment": {
+        "kind": "Individual",
+        "gross": 2400000,
+        "incomeTax": 72000,
+        "localIncomeTax": 7200,
+        "vat": 0,
+        "netPayable": 2320800
+      },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "notes": ""
+    },
+    {
+      "id": "92a2f4bf-c532-4b2f-9fdf-25864792a60c",
+      "contractorId": "5ab83194-923a-4f94-b2c1-619248d00e21",
+      "title": "Character animation set 3",
+      "orderDate": "2026-06-03",
+      "dueDate": "2026-06-20",
+      "amount": 2400000,
+      "status": "Paid",
+      "acceptedDate": "2026-06-21",
+      "paidDate": "2026-06-25",
+      "payment": {
+        "kind": "Individual",
+        "gross": 2400000,
+        "incomeTax": 72000,
+        "localIncomeTax": 7200,
+        "vat": 0,
+        "netPayable": 2320800
+      },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "notes": ""
+    },
+    {
+      "id": "b4d8d482-91b6-403d-935a-9b15b1658c65",
+      "contractorId": "5ab83194-923a-4f94-b2c1-619248d00e21",
+      "title": "Character animation set 4",
+      "orderDate": "2026-07-03",
+      "dueDate": "2026-07-20",
+      "amount": 2400000,
+      "status": "Paid",
+      "acceptedDate": "2026-07-21",
+      "paidDate": "2026-07-25",
+      "payment": {
+        "kind": "Individual",
+        "gross": 2400000,
+        "incomeTax": 72000,
+        "localIncomeTax": 7200,
+        "vat": 0,
+        "netPayable": 2320800
+      },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "notes": ""
+    },
+    {
+      "id": "e4d2056f-f1cd-419d-b264-f5bd51a30281",
+      "contractorId": "5ab83194-923a-4f94-b2c1-619248d00e21",
+      "title": "Character animation set 5",
+      "orderDate": "2026-08-03",
+      "dueDate": "2026-08-20",
+      "amount": 2400000,
+      "status": "Paid",
+      "acceptedDate": "2026-08-21",
+      "paidDate": "2026-08-25",
+      "payment": {
+        "kind": "Individual",
+        "gross": 2400000,
+        "incomeTax": 72000,
+        "localIncomeTax": 7200,
+        "vat": 0,
+        "netPayable": 2320800
+      },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "notes": ""
+    },
+    {
+      "id": "95df691e-9bd1-4143-89cf-22ecca0eaf8c",
+      "contractorId": "5ab83194-923a-4f94-b2c1-619248d00e21",
+      "title": "Character animation set 6",
+      "orderDate": "2026-09-03",
+      "dueDate": "2026-09-20",
+      "amount": 2400000,
+      "status": "Paid",
+      "acceptedDate": "2026-09-21",
+      "paidDate": "2026-09-25",
+      "payment": {
+        "kind": "Individual",
+        "gross": 2400000,
+        "incomeTax": 72000,
+        "localIncomeTax": 7200,
+        "vat": 0,
+        "netPayable": 2320800
+      },
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "notes": ""
+    },
+    {
+      "id": "ffa52371-addc-44d7-87c6-372fd9dc8d46",
+      "contractorId": "04666a2e-9189-4158-a48d-b14349a49945",
+      "title": "Boss fight BGM, 2 tracks",
+      "orderDate": "2026-09-20",
+      "dueDate": "2026-10-20",
+      "amount": 1500000,
+      "status": "Ordered",
+      "acceptedDate": null,
+      "paidDate": null,
+      "payment": null,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "notes": ""
+    },
+    {
+      "id": "c5c49ba7-4a8d-44cc-80a2-4af790231ef0",
+      "contractorId": "3851bdef-75e3-4795-99cd-56c48be626a6",
+      "title": "Inventory UI redesign",
+      "orderDate": "2026-08-31",
+      "dueDate": "2026-10-05",
+      "amount": 1800000,
+      "status": "Accepted",
+      "acceptedDate": "2026-09-22",
+      "paidDate": null,
+      "payment": null,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "notes": ""
+    }
+  ],
+  "cashSnapshots": [
+    {
+      "id": "83d1dcb0-99b5-488a-9719-42d1a5c78946",
+      "date": "2026-10-07",
+      "balance": 185000000,
+      "note": "Total of company bank accounts"
+    }
+  ],
+  "revenues": [
+    {
+      "id": "386caa86-7b22-4d6f-a44d-b6bd525bd8fc",
+      "year": 2026,
+      "month": 1,
+      "amount": 41000000,
+      "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "b750394d-c746-4c5c-8520-a0cb5baa3440",
+      "year": 2026,
+      "month": 2,
+      "amount": 17500000,
+      "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "f5229e39-9c79-4374-b178-7dfafa4dce79",
+      "year": 2026,
+      "month": 3,
+      "amount": 9800000,
+      "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "ead05de0-dc7b-4123-9dc3-13a0a2f23197",
+      "year": 2026,
+      "month": 4,
+      "amount": 7200000,
+      "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "46546cd4-9218-494f-ae71-7f2beb491b04",
+      "year": 2026,
+      "month": 5,
+      "amount": 9900000,
+      "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "9f3a58f8-416a-4def-9d49-9a8a44e12d0d",
+      "year": 2026,
+      "month": 6,
+      "amount": 5600000,
+      "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "6fc81af3-8213-4d18-95be-b967425ea60e",
+      "year": 2026,
+      "month": 7,
+      "amount": 4900000,
+      "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "06e1c871-78ae-4a9a-bfa7-cf2e8834eb2c",
+      "year": 2026,
+      "month": 8,
+      "amount": 6300000,
+      "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "4a5d85dc-620a-4fd3-b6aa-0a7a4d3038b7",
+      "year": 2026,
+      "month": 9,
+      "amount": 4400000,
+      "source": "Steam",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    }
+  ],
+  "expenses": [
+    {
+      "id": "a218e012-58c0-409d-95e8-8458d3de80e7",
+      "name": "Co-working office",
+      "category": "Rent",
+      "monthlyAmount": 1200000,
+      "active": true,
+      "projectId": null,
+      "startDate": "2025-09-01",
+      "endDate": null,
+      "note": ""
+    },
+    {
+      "id": "44f5d8c0-358a-44a6-bebf-4f8ae8652d86",
+      "name": "LLM and coding agent subscriptions",
+      "category": "AiAndCloud",
+      "monthlyAmount": 450000,
+      "active": true,
+      "projectId": null,
+      "startDate": "2025-08-10",
+      "endDate": null,
+      "note": ""
+    },
+    {
+      "id": "3e1f90bf-9b99-47db-ae36-84729019e3b3",
+      "name": "Engine and tool licenses",
+      "category": "Software",
+      "monthlyAmount": 300000,
+      "active": true,
+      "projectId": null,
+      "startDate": "2025-08-10",
+      "endDate": null,
+      "note": ""
+    },
+    {
+      "id": "89d8f61d-6df7-4a74-953e-0b0a3c33da8a",
+      "name": "Bookkeeping",
+      "category": "Tax",
+      "monthlyAmount": 150000,
+      "active": true,
+      "projectId": null,
+      "startDate": "2025-08-10",
+      "endDate": null,
+      "note": ""
+    },
+    {
+      "id": "0264bc28-1d8b-c3f8-d05e-4e8e507c0124",
+      "name": "AWS (leaderboards, cloud saves)",
+      "category": "Server",
+      "monthlyAmount": 180000,
+      "active": true,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "startDate": "2026-01-15",
+      "endDate": null,
+      "note": "Since launch"
+    },
+    {
+      "id": "5eb95b42-6a8f-5366-d171-67887d7db6d6",
+      "name": "Customer support and community tools",
+      "category": "LiveOps",
+      "monthlyAmount": 55000,
+      "active": true,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "startDate": "2026-01-15",
+      "endDate": null,
+      "note": ""
+    },
+    {
+      "id": "bba6ac6b-4dcf-939f-eaed-c279266431fc",
+      "name": "Source control and build cloud",
+      "category": "Software",
+      "monthlyAmount": 120000,
+      "active": true,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "startDate": "2026-03-02",
+      "endDate": null,
+      "note": ""
+    },
+    {
+      "id": "82a57a65-71a7-2b77-45a8-7dc9ece4b2b7",
+      "name": "Unity Pro, 1 seat",
+      "category": "Engine",
+      "monthlyAmount": 260000,
+      "active": false,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "startDate": "2025-09-01",
+      "endDate": "2026-01-31",
+      "note": "$2,310 a year · switch to Personal after launch"
+    }
+  ],
+  "reminders": [
+    {
+      "id": "d7f376c7-1c13-4252-a9e7-11c366c106cf",
+      "title": "Sign up for Steam Next Fest",
+      "date": "2026-10-22",
+      "done": false,
+      "note": "Prepare the demo build and trailer"
+    }
+  ],
+  "projects": [
+    {
+      "id": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "name": "Starlight Garden",
+      "stage": "Live",
+      "startDate": "2025-08-10",
+      "launchDate": "2026-01-15",
+      "engine": "Unity",
+      "platforms": "Steam (PC)",
+      "monthlyBudget": 2000000,
+      "note": "First title. Monthly patches since launch"
+    },
+    {
+      "id": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "name": "Dungeon Craft",
+      "stage": "Development",
+      "startDate": "2026-03-02",
+      "launchDate": "2027-05-20",
+      "engine": "Unreal",
+      "platforms": "Steam (PC), consoles under review",
+      "monthlyBudget": 15000000,
+      "note": "Next title. Next Fest demo in October 2026"
+    },
+    {
+      "id": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "name": "Space Farm (prototype)",
+      "stage": "Planning",
+      "startDate": "2026-09-21",
+      "launchDate": null,
+      "engine": "Godot",
+      "platforms": "Mobile",
+      "monthlyBudget": 1200000,
+      "note": "Decide within 3 months whether to continue"
+    }
+  ],
+  "teams": [
+    {
+      "id": "86bcbc22-08eb-73a4-bf4d-ad070ff30c59",
+      "name": "Dev team",
+      "leadId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "note": "Client and gameplay programming"
+    },
+    {
+      "id": "ed9df1cd-16b3-73c3-23cb-b0421eaf6bde",
+      "name": "Art team",
+      "leadId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "note": "Concept art, 3D, UI"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "62926884-da48-9ed3-5978-7b45ea434052",
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "percent": 100,
+      "startDate": null,
+      "endDate": "2026-03-31"
+    },
+    {
+      "id": "e152c642-6149-1b72-f5f7-b6055dcbcc0d",
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "percent": 30,
+      "startDate": "2026-04-01",
+      "endDate": null
+    },
+    {
+      "id": "18b545f2-1364-6550-cfdf-0efc6c205f9a",
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "percent": 70,
+      "startDate": "2026-04-01",
+      "endDate": null
+    },
+    {
+      "id": "4a197484-6cae-c268-61f1-2695b357235b",
+      "employeeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "percent": 70,
+      "startDate": null,
+      "endDate": null
+    },
+    {
+      "id": "f90084d7-396f-e376-49d7-abea53dfab83",
+      "employeeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "projectId": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "percent": 20,
+      "startDate": "2026-09-21",
+      "endDate": null
+    },
+    {
+      "id": "512d161b-6328-f870-5bf2-3b9dfe10257a",
+      "employeeId": "be19e302-fce4-4859-bca9-021c19df37b9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "percent": 100,
+      "startDate": null,
+      "endDate": null
+    },
+    {
+      "id": "561c073e-d4de-8058-cd2b-c5f92b8c71e8",
+      "employeeId": "d7001a72-24ae-6935-191b-84f4ef602b83",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "percent": 100,
+      "startDate": null,
+      "endDate": null
+    }
+  ],
+  "tasks": [
+    {
+      "id": "aaaed6bc-b2d8-a53c-be38-bd1558c81489",
+      "title": "Refactor the dungeon generator",
+      "assigneeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "InProgress",
+      "dueDate": "2026-10-16",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "098d784d-f9ce-afda-230f-6d2ef6790303",
+      "title": "Starlight Garden 1.3 patch build",
+      "assigneeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "status": "Todo",
+      "dueDate": "2026-10-13",
+      "doneDate": null,
+      "note": "Includes the leaderboard bug fix"
+    },
+    {
+      "id": "f355d6ec-f881-8e73-3d0c-2aef6045881c",
+      "title": "Stabilize the demo build (zero crashes)",
+      "assigneeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Todo",
+      "dueDate": "2026-10-21",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "a6cf9668-c53a-95f6-ad31-6c9da488bcf6",
+      "title": "Upgrade to Unreal 5.6",
+      "assigneeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Done",
+      "dueDate": "2026-09-30",
+      "doneDate": "2026-09-29",
+      "note": ""
+    },
+    {
+      "id": "046d8a1c-a2f0-1128-4a76-eb9dc552e5ba",
+      "title": "Three boss attack-pattern AIs",
+      "assigneeId": "be19e302-fce4-4859-bca9-021c19df37b9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "InProgress",
+      "dueDate": "2026-10-24",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "eef7157f-c8a3-b868-1781-da1083bec4fc",
+      "title": "Combat tutorial script",
+      "assigneeId": "be19e302-fce4-4859-bca9-021c19df37b9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Todo",
+      "dueDate": "2026-10-08",
+      "doneDate": null,
+      "note": "Waiting for the design to be final"
+    },
+    {
+      "id": "e820d56e-478c-8ccd-f583-1d58333a53f1",
+      "title": "Key rebinding screen",
+      "assigneeId": "be19e302-fce4-4859-bca9-021c19df37b9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Todo",
+      "dueDate": "2026-11-06",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "979b4de6-0217-46ac-22e3-0d10d6526a9a",
+      "title": "Key art for the demo",
+      "assigneeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "InProgress",
+      "dueDate": "2026-10-15",
+      "doneDate": null,
+      "note": "Also used on the Steam page"
+    },
+    {
+      "id": "9a9164bd-36fa-6796-9023-e79b67df3365",
+      "title": "Space Farm art direction mood board",
+      "assigneeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "projectId": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "status": "Todo",
+      "dueDate": "2026-10-28",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "349900c5-72f3-be40-ced4-f8929d107304",
+      "title": "Replace Starlight Garden Steam capsule images",
+      "assigneeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "status": "OnHold",
+      "dueDate": null,
+      "doneDate": null,
+      "note": "After the autumn sale dates are set"
+    },
+    {
+      "id": "abdf328a-d470-534b-8d51-992b4a592647",
+      "title": "Boss monster modeling and rigging",
+      "assigneeId": "d7001a72-24ae-6935-191b-84f4ef602b83",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "InProgress",
+      "dueDate": "2026-10-20",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "6a2cd2da-a2e0-4294-0cc3-304e4194d75f",
+      "title": "Modular dungeon prop set",
+      "assigneeId": "d7001a72-24ae-6935-191b-84f4ef602b83",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Todo",
+      "dueDate": "2026-11-02",
+      "doneDate": null,
+      "note": ""
+    },
+    {
+      "id": "f10f5ded-2d89-e840-6125-f847586674c8",
+      "title": "Clean up character LODs",
+      "assigneeId": "d7001a72-24ae-6935-191b-84f4ef602b83",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Done",
+      "dueDate": "2026-10-02",
+      "doneDate": "2026-10-01",
+      "note": ""
+    },
+    {
+      "id": "67cab69e-bc0f-478c-0913-fb31f4c9319b",
+      "title": "Edit the Next Fest trailer",
+      "assigneeId": null,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "status": "Todo",
+      "dueDate": "2026-10-19",
+      "doneDate": null,
+      "note": "Decide whether to outsource"
+    }
+  ],
+  "spendings": [
+    {
+      "id": "c9583c0e-3285-6dca-d101-ff69f1c40928",
+      "date": "2025-09-05",
+      "title": "UI asset pack (Unity Asset Store)",
+      "category": "Assets",
+      "amount": 89000,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "8e2148bd-ee73-4390-e6a3-6428381a4369",
+      "date": "2025-11-20",
+      "title": "Steam Direct fee",
+      "category": "Platform",
+      "amount": 135000,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": "$100 · refunded after $1,000 in revenue"
+    },
+    {
+      "id": "560fa339-a320-7eb8-553c-315a8c400bb7",
+      "date": "2025-12-10",
+      "title": "Launch trailer production",
+      "category": "Marketing",
+      "amount": 1500000,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "6556a36c-a699-64ef-42da-56c5ca7303a5",
+      "date": "2026-01-10",
+      "title": "Launch social media ads",
+      "category": "Marketing",
+      "amount": 800000,
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "note": ""
+    },
+    {
+      "id": "e18dbac2-0d94-8e45-7d23-2988c8111fa0",
+      "date": "2026-03-03",
+      "title": "Trademark filing (studio name)",
+      "category": "Legal",
+      "amount": 560000,
+      "projectId": null,
+      "note": ""
+    },
+    {
+      "id": "7f3f8b24-1f2b-883b-9680-2124ce5122e9",
+      "date": "2026-05-12",
+      "title": "Environment asset pack (Fab)",
+      "category": "Assets",
+      "amount": 450000,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "note": ""
+    },
+    {
+      "id": "8d4264ff-01cf-baff-a9fb-d2b7b5c8b82d",
+      "date": "2026-06-02",
+      "title": "Sound effects library",
+      "category": "Assets",
+      "amount": 320000,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "note": ""
+    },
+    {
+      "id": "2c5a29f0-c6fd-9428-5a19-152f7ea888a6",
+      "date": "2026-09-15",
+      "title": "Motion capture data",
+      "category": "Assets",
+      "amount": 1200000,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "note": ""
+    },
+    {
+      "id": "6dd2718b-1d62-71df-7490-bcc0753a7a66",
+      "date": "2026-09-28",
+      "title": "Steam Direct fee (Dungeon Craft)",
+      "category": "Platform",
+      "amount": 135000,
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "note": ""
+    }
+  ],
+  "fundingSources": [
+    {
+      "id": "e1f57d1e-b3d2-34ad-33a5-e95adaa4d3b8",
+      "name": "Founder's capital",
+      "kind": "OwnCapital",
+      "amount": 50000000,
+      "receivedDate": "2025-08-10",
+      "useBy": null,
+      "note": "Capital at incorporation"
+    },
+    {
+      "id": "be53d98c-e839-cbf7-f413-65d7c2103206",
+      "name": "Seed investment",
+      "kind": "Investment",
+      "amount": 200000000,
+      "receivedDate": "2025-12-01",
+      "useBy": null,
+      "note": "Angels and an early-stage fund together"
+    },
+    {
+      "id": "0b49ec87-f8fd-ca60-e495-07c56744e2be",
+      "name": "Game production grant",
+      "kind": "Grant",
+      "amount": 80000000,
+      "receivedDate": "2026-04-01",
+      "useBy": "2026-12-31",
+      "note": "Spend within the agreement period and report expenses"
+    },
+    {
+      "id": "8be67437-61eb-b0f4-32d1-27d4038c3d97",
+      "name": "Publisher advance",
+      "kind": "PublisherAdvance",
+      "amount": 100000000,
+      "receivedDate": "2026-12-15",
+      "useBy": null,
+      "note": "Expected after the Dungeon Craft publishing contract is signed"
+    }
+  ],
+  "capitalAllocations": [
+    {
+      "id": "0db89f97-6c2c-5434-bd8c-ec99a1365c11",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "date": "2025-08-10",
+      "amount": 40000000,
+      "sourceId": "e1f57d1e-b3d2-34ad-33a5-e95adaa4d3b8",
+      "note": "Early development"
+    },
+    {
+      "id": "2b75c2a5-a991-01ec-fc29-66921fa31f4c",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "date": "2025-12-01",
+      "amount": 20000000,
+      "sourceId": "be53d98c-e839-cbf7-f413-65d7c2103206",
+      "note": "Launch and marketing"
+    },
+    {
+      "id": "0b2aa81d-ed05-0ee6-59a7-7f8c456016e0",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "date": "2026-03-02",
+      "amount": 120000000,
+      "sourceId": "be53d98c-e839-cbf7-f413-65d7c2103206",
+      "note": "First development budget"
+    },
+    {
+      "id": "4511c8a6-8396-3ca0-68af-cab32afd81ad",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "date": "2026-04-15",
+      "amount": 60000000,
+      "sourceId": "0b49ec87-f8fd-ca60-e495-07c56744e2be",
+      "note": "Under the grant agreement"
+    },
+    {
+      "id": "0131fdb3-4243-76cb-e8a8-cd26df4f0a09",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "date": "2026-09-21",
+      "amount": -10000000,
+      "sourceId": "be53d98c-e839-cbf7-f413-65d7c2103206",
+      "note": "Moved to the Space Farm prototype"
+    },
+    {
+      "id": "22344625-ac24-88e7-d91f-36123162b66f",
+      "projectId": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "date": "2026-09-21",
+      "amount": 10000000,
+      "sourceId": "be53d98c-e839-cbf7-f413-65d7c2103206",
+      "note": "Three-month prototype"
+    },
+    {
+      "id": "4023be9f-7cac-b70f-00c9-10394d18e1ad",
+      "projectId": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "date": "2026-10-05",
+      "amount": 5000000,
+      "sourceId": null,
+      "note": "Test devices and concept art"
+    }
+  ],
+  "contractorAssignments": [
+    {
+      "id": "5c14ce15-0def-f8d4-1879-6acb57ed72b3",
+      "contractorId": "5ab83194-923a-4f94-b2c1-619248d00e21",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "role": "Character animation"
+    },
+    {
+      "id": "5b05c0ce-0e73-1201-ff31-59e70c4338c8",
+      "contractorId": "04666a2e-9189-4158-a48d-b14349a49945",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "role": "Boss fight BGM and sound effects"
+    },
+    {
+      "id": "141fb9dd-952e-376f-8112-fb6d18b74609",
+      "contractorId": "3851bdef-75e3-4795-99cd-56c48be626a6",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "role": "Inventory UI redesign"
+    }
+  ],
+  "gear": [
+    {
+      "id": "0bf1492a-8fbf-2c11-78e6-d08aab70e71d",
+      "name": "Dev PC (RTX 4070)",
+      "kind": "Computer",
+      "quantity": 5,
+      "acquiredDate": "2025-08-20",
+      "renewalDate": null,
+      "note": ""
+    },
+    {
+      "id": "e9f4c16e-96b6-98ef-fdc3-292fcf08b70c",
+      "name": "27-inch monitor",
+      "kind": "Peripheral",
+      "quantity": 8,
+      "acquiredDate": "2025-08-20",
+      "renewalDate": null,
+      "note": ""
+    },
+    {
+      "id": "8992e241-af66-5e79-6b42-443633eed6c1",
+      "name": "PS5 dev kit",
+      "kind": "DevKit",
+      "quantity": 1,
+      "acquiredDate": "2026-05-11",
+      "renewalDate": "2027-05-31",
+      "note": "Rented · until the return date"
+    },
+    {
+      "id": "7b9937d0-418a-98cb-d2be-fbf87eac5a5a",
+      "name": "Android test phone",
+      "kind": "TestDevice",
+      "quantity": 3,
+      "acquiredDate": "2025-10-02",
+      "renewalDate": null,
+      "note": "One each of low, mid and high end"
+    },
+    {
+      "id": "42665aea-83f7-8bc0-74ce-f80ddd6b057d",
+      "name": "Unity Pro seats",
+      "kind": "SoftwareSeat",
+      "quantity": 2,
+      "acquiredDate": "2025-10-22",
+      "renewalDate": "2026-10-22",
+      "note": "Annual subscription"
+    },
+    {
+      "id": "e6a9fdc6-0e62-8b17-8e17-d72018e4fdb9",
+      "name": "JetBrains Rider seats",
+      "kind": "SoftwareSeat",
+      "quantity": 3,
+      "acquiredDate": "2026-02-01",
+      "renewalDate": "2027-02-01",
+      "note": "Annual subscription"
+    }
+  ],
+  "gearAllocations": [
+    {
+      "id": "7f79305d-f31c-b79b-f540-c82ef8f47d1a",
+      "gearId": "0bf1492a-8fbf-2c11-78e6-d08aab70e71d",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "quantity": 1,
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9"
+    },
+    {
+      "id": "475c926f-2c17-be94-9c79-6aa48626fffb",
+      "gearId": "0bf1492a-8fbf-2c11-78e6-d08aab70e71d",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 1,
+      "employeeId": "be19e302-fce4-4859-bca9-021c19df37b9"
+    },
+    {
+      "id": "8508a831-2022-18a2-2553-99f2d81ce579",
+      "gearId": "0bf1492a-8fbf-2c11-78e6-d08aab70e71d",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 1,
+      "employeeId": "d7001a72-24ae-6935-191b-84f4ef602b83"
+    },
+    {
+      "id": "119f85db-95ff-6f41-7019-7f6942871ae4",
+      "gearId": "0bf1492a-8fbf-2c11-78e6-d08aab70e71d",
+      "projectId": "bf33f5fe-600b-1d47-f8f2-58980cbf190c",
+      "quantity": 1,
+      "employeeId": "dd46d0ef-ae70-4776-8d8f-1f33452be975"
+    },
+    {
+      "id": "f6e0f77d-ed9e-53b4-9dbf-2a0a1a47ac39",
+      "gearId": "e9f4c16e-96b6-98ef-fdc3-292fcf08b70c",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 4,
+      "employeeId": null
+    },
+    {
+      "id": "e07dcdfe-c088-bc65-0683-64c893de0c4c",
+      "gearId": "8992e241-af66-5e79-6b42-443633eed6c1",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 1,
+      "employeeId": null
+    },
+    {
+      "id": "568509bd-d3d6-2513-594b-670b26884cc4",
+      "gearId": "7b9937d0-418a-98cb-d2be-fbf87eac5a5a",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "quantity": 2,
+      "employeeId": null
+    },
+    {
+      "id": "b7ea5498-ce02-b6ac-f645-9c92fba7db7b",
+      "gearId": "42665aea-83f7-8bc0-74ce-f80ddd6b057d",
+      "projectId": "e259c0eb-35df-4fc9-0485-f0cee988d468",
+      "quantity": 1,
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9"
+    },
+    {
+      "id": "7a9e2d73-80a1-9ab7-a650-a9bbdcf2eaa4",
+      "gearId": "e6a9fdc6-0e62-8b17-8e17-d72018e4fdb9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 1,
+      "employeeId": "1e340a41-18ee-414d-955f-5eb6e6ca4ed9"
+    },
+    {
+      "id": "084cbf9c-ed38-0482-c938-91396f1c9a95",
+      "gearId": "e6a9fdc6-0e62-8b17-8e17-d72018e4fdb9",
+      "projectId": "893d1ef6-2254-72a2-e46a-738341d07144",
+      "quantity": 1,
+      "employeeId": "be19e302-fce4-4859-bca9-021c19df37b9"
+    }
+  ]
+}

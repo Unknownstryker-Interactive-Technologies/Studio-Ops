@@ -75,7 +75,7 @@ public sealed class ContractorEditor : ObservableObject
 
     public bool IsNew => _editingId is null;
 
-    public string Header => IsNew ? "새 외주처" : "외주처 정보 수정";
+    public string Header => IsNew ? L.T("새 외주처") : L.T("외주처 정보 수정");
 
     public string Name { get => _name; set => SetProperty(ref _name, value); }
 
@@ -114,9 +114,9 @@ public sealed class ContractorEditor : ObservableObject
 
     public string KindHint => _selectedKind.Value switch
     {
-        ContractorKind.Individual => "지급할 때 소득세 3%·지방소득세 0.3%를 떼고, 지급한 달의 다음 달 10일(반기별 납부 승인 시 7월·1월 10일)까지 신고·납부합니다.",
-        ContractorKind.Business => "세금계산서를 받고 부가세를 더해 지급합니다. 원천징수는 하지 않습니다.",
-        _ => "해외 외주는 조세조약에 따라 원천징수가 달라 자동 계산하지 않습니다. 세무대리인과 확인하세요.",
+        ContractorKind.Individual => L.T("지급할 때 소득세 3%·지방소득세 0.3%를 떼고, 지급한 달의 다음 달 10일(반기별 납부 승인 시 7월·1월 10일)까지 신고·납부합니다."),
+        ContractorKind.Business => L.T("세금계산서를 받고 부가세를 더해 지급합니다. 원천징수는 하지 않습니다."),
+        _ => L.T("해외 외주는 조세조약에 따라 원천징수가 달라 자동 계산하지 않습니다. 세무대리인과 확인하세요."),
     };
 
     public bool VatApplicable { get => _vatApplicable; set => SetProperty(ref _vatApplicable, value); }
@@ -143,15 +143,15 @@ public sealed class ContractorEditor : ObservableObject
 
     public WorkerStatusRisk Risk => _assessment.Risk;
 
-    public string RiskLabel => $"근로자성 위험: {_assessment.Label}";
+    public string RiskLabel => L.F("근로자성 위험: {0}", _assessment.Label);
 
     public string RiskDetail => _assessment.TotalCount == 0
-        ? "해당 항목이 없습니다. 결과물 단위로 맡기고 검수하는 방식을 유지하세요."
-        : $"{_assessment.TotalCount}개 해당 (핵심 요소 {_assessment.CoreCount}개). " + _assessment.Risk switch
+        ? L.T("해당 항목이 없습니다. 결과물 단위로 맡기고 검수하는 방식을 유지하세요.")
+        : L.F("{0}개 해당 (핵심 요소 {1}개). ", _assessment.TotalCount, _assessment.CoreCount) + _assessment.Risk switch
         {
-            WorkerStatusRisk.High => "근로자로 인정될 가능성이 큽니다. 업무 방식을 결과물 단위로 바꾸거나 근로계약을 검토하세요.",
-            WorkerStatusRisk.Caution => "일하는 방식이 직원과 닮아 가고 있습니다. 지시·근태 관리를 줄이세요.",
-            _ => "현재로서는 위험이 낮습니다.",
+            WorkerStatusRisk.High => L.T("근로자로 인정될 가능성이 큽니다. 업무 방식을 결과물 단위로 바꾸거나 근로계약을 검토하세요."),
+            WorkerStatusRisk.Caution => L.T("일하는 방식이 직원과 닮아 가고 있습니다. 지시·근태 관리를 줄이세요."),
+            _ => L.T("현재로서는 위험이 낮습니다."),
         };
 
     public void Load(Contractor? contractor)
@@ -184,7 +184,7 @@ public sealed class ContractorEditor : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(Name))
         {
-            Error = "외주처 이름을 입력하세요.";
+            Error = L.T("외주처 이름을 입력하세요.");
             return false;
         }
 
@@ -226,6 +226,7 @@ public sealed class OrderEditor : ObservableObject
     private DateTime? _paidDate;
     private string _notes = "";
     private string _error = "";
+    private Option<Guid?>? _selectedProject;
 
     public OrderEditor(Func<StudioData> data, Func<DateOnly> today)
     {
@@ -235,13 +236,28 @@ public sealed class OrderEditor : ObservableObject
 
     public ObservableCollection<Option<Guid>> ContractorOptions { get; } = new();
 
+    /// <summary>이 발주를 어느 프로젝트 비용으로 볼지(첫 항목 '공통').</summary>
+    public ObservableCollection<Option<Guid?>> ProjectOptions { get; } = new();
+
+    public Option<Guid?>? SelectedProject
+    {
+        get => _selectedProject;
+        set
+        {
+            if (value is not null)
+            {
+                SetProperty(ref _selectedProject, value);
+            }
+        }
+    }
+
     public IReadOnlyList<Option<OrderStatus>> StatusOptions => Options.OrderStatuses;
 
     public Guid? EditingId => _editingId;
 
     public bool IsNew => _editingId is null;
 
-    public string Header => IsNew ? "새 발주" : "발주 수정";
+    public string Header => IsNew ? L.T("새 발주") : L.T("발주 수정");
 
     public Option<Guid>? SelectedContractor
     {
@@ -316,18 +332,18 @@ public sealed class OrderEditor : ObservableObject
             var contractor = _selectedContractor is null ? null : _data().FindContractor(_selectedContractor.Value);
             if (contractor is null || !InputParser.TryParseMoney(AmountText, out var amount))
             {
-                return "외주처와 금액을 입력하면 지급액을 계산합니다.";
+                return L.T("외주처와 금액을 입력하면 지급액을 계산합니다.");
             }
 
             var p = PaymentCalculator.Calculate(amount, contractor.Kind, contractor.VatApplicable, _data().Settings);
             return contractor.Kind switch
             {
                 ContractorKind.Individual =>
-                    $"소득세 {Fmt.Money(p.IncomeTax)} + 지방소득세 {Fmt.Money(p.LocalIncomeTax)} 원천징수 → 실지급액 {Fmt.Money(p.NetPayable)}",
+                    L.F("소득세 {0} + 지방소득세 {1} 원천징수 → 실지급액 {2}", Fmt.Money(p.IncomeTax), Fmt.Money(p.LocalIncomeTax), Fmt.Money(p.NetPayable)),
                 ContractorKind.Business when p.Vat > 0 =>
-                    $"부가세 {Fmt.Money(p.Vat)} 별도 → 이체액 {Fmt.Money(p.NetPayable)} (세금계산서 수취)",
-                ContractorKind.Business => $"이체액 {Fmt.Money(p.NetPayable)} (부가세 없음)",
-                _ => $"지급액 {Fmt.Money(p.NetPayable)} · 해외 원천징수는 세무대리인과 확인하세요",
+                    L.F("부가세 {0} 별도 → 이체액 {1} (세금계산서 수취)", Fmt.Money(p.Vat), Fmt.Money(p.NetPayable)),
+                ContractorKind.Business => L.F("이체액 {0} (부가세 없음)", Fmt.Money(p.NetPayable)),
+                _ => L.F("지급액 {0} · 해외 원천징수는 세무대리인과 확인하세요", Fmt.Money(p.NetPayable)),
             };
         }
     }
@@ -343,6 +359,13 @@ public sealed class OrderEditor : ObservableObject
 
         _selectedContractor = keep is { } id ? ContractorOptions.FirstOrDefault(o => o.Value == id) : null;
         OnPropertiesChanged(nameof(SelectedContractor), nameof(PaymentPreview));
+        RefreshProjects(_selectedProject?.Value);
+    }
+
+    /// <summary>프로젝트 목록을 다시 채웁니다(종료한 프로젝트는 지금 고른 것만 남김).</summary>
+    public void RefreshProjects(Guid? keep)
+    {
+        SelectedProject = Pickers.Replace(ProjectOptions, Pickers.Projects(_data(), keep: keep), keep);
     }
 
     /// <summary>목록에 없는 외주처(보관한 외주처의 예전 발주 등)도 고를 수 있게 넣어 줍니다.</summary>
@@ -360,7 +383,7 @@ public sealed class OrderEditor : ObservableObject
             return null;
         }
 
-        var option = new Option<Guid>(contractor.Id, $"{contractor.Name} ({DisplayNames.Short(contractor.Kind)}) · 보관");
+        var option = new Option<Guid>(contractor.Id, L.F("{0} ({1}) · 보관", contractor.Name, DisplayNames.Short(contractor.Kind)));
         ContractorOptions.Add(option);
         return option;
     }
@@ -372,6 +395,7 @@ public sealed class OrderEditor : ObservableObject
         _selectedContractor = contractorId is { } id ? EnsureContractorOption(id) : null;
         OnPropertyChanged(nameof(SelectedContractor));
         Title = order?.Title ?? "";
+        RefreshProjects(order?.ProjectId);
         OrderDate = InputParser.ToDateTime(order?.OrderDate ?? _today());
         DueDate = InputParser.ToDateTime(order?.DueDate);
         AmountText = order is null ? "" : Fmt.MoneyInput(order.Amount);
@@ -396,31 +420,31 @@ public sealed class OrderEditor : ObservableObject
         string? error = null;
         if (contractor is null)
         {
-            error = "외주처를 고르세요. 목록에 없으면 '외주처' 탭에서 먼저 등록하세요.";
+            error = L.T("외주처를 고르세요. 목록에 없으면 '외주처' 탭에서 먼저 등록하세요.");
         }
         else if (string.IsNullOrWhiteSpace(Title))
         {
-            error = "작업(결과물) 이름을 입력하세요.";
+            error = L.T("작업(결과물) 이름을 입력하세요.");
         }
         else if (orderDate is null)
         {
-            error = "발주일을 입력하세요.";
+            error = L.T("발주일을 입력하세요.");
         }
         else if (!InputParser.TryParseMoney(AmountText, out _))
         {
-            error = "금액을 숫자로 입력하세요. 예: 1,500,000 또는 150만";
+            error = L.T("금액을 숫자로 입력하세요. 예: 1,500,000 또는 150만");
         }
         else if (dueDate is { } due && due < orderDate)
         {
-            error = "마감일이 발주일보다 빠릅니다.";
+            error = L.T("마감일이 발주일보다 빠릅니다.");
         }
         else if (status == OrderStatus.Paid && paid is null)
         {
-            error = "지급 완료로 저장하려면 지급일을 입력하세요.";
+            error = L.T("지급 완료로 저장하려면 지급일을 입력하세요.");
         }
         else if (paid is { } p && p < orderDate)
         {
-            error = "지급일이 발주일보다 빠릅니다.";
+            error = L.T("지급일이 발주일보다 빠릅니다.");
         }
 
         if (error is not null)
@@ -439,6 +463,7 @@ public sealed class OrderEditor : ObservableObject
         var recordedPayment = target.Payment;
 
         target.ContractorId = contractor!.Id;
+        target.ProjectId = SelectedProject?.Value is { } projectId && data.FindProject(projectId) is not null ? projectId : null;
         target.Title = Title.Trim();
         target.OrderDate = orderDate!.Value;
         target.DueDate = dueDate;
